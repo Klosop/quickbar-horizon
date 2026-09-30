@@ -4,10 +4,17 @@ Read this first if you are an AI agent or a new session continuing this project.
 
 ## 1. Status
 
-- **Last updated:** 2026-10-01 ~03:55 (+08:00), mid-M1.
-- **Commits:** `98ccc9d` M0 scaffold · `f765ec5` handoff doc. Everything under `windows/` and `design/screenshots/windows/` is **uncommitted work in progress** (safe on disk).
-- **In progress:** M1 — Windows port. Done so far (on disk): copy, pinned deps + `npm install`, generated files, preview harness, capture tool, a 50-shot baseline. **Current blocker:** capture determinism (one flaky scenario; details and fix in §6).
-- **Next:** finish M1 (§6), then M2 (Windows refactor, zero visual change).
+- **Last updated:** 2026-10-01 ~04:10 (+08:00), M1 committed.
+- **Commits:** `98ccc9d` M0 scaffold · `f765ec5`/`fbd07c5` handoff docs · **M1 commit = latest `git log` entry** (Windows port + preview harness + deterministic capture + 50-shot baseline).
+- **Next:** M2 — Windows refactor with zero visual change (steps in §6b). `cargo test` has not been run in the new location yet; do that at the start of M3 (or earlier if convenient).
+
+## 1b. Next up — M2 steps (not started)
+
+- [ ] Split `windows/src/App.tsx` into `components/` (Switch, SliderRow, SettingToggle, Pill/SplitPill, Segmented, BatteryLevelIcon, TelemetryMeter, pickers, ActionTile/HoldTile, NotificationItem, dialogs), `tabs/` (one file per tab), and `hooks/` (overlay motion, controller, focus memory, system state, settings persistence, brightness/volume/seek queues).
+- [ ] Replace `lucide-react` imports with `src/generated/icons.tsx` (same DOM) and drop the dependency. Import `src/generated/tokens.css` and replace hard-coded CSS values with `var(--sd-*)`/`var(--qh-*)` (values are identical by construction).
+- [ ] Move settings to the generated `contract.ts` (v6 names; the preview harness's v5 translation map goes away; Rust `types.rs`/`settings.rs` use `generated/contract.rs` via `mod generated;` in `lib.rs`). Migrate stored v5 files automatically (legacy enum values are already parsed).
+- [ ] Gate: `npm run build`, `npm test` (the stale test may be fixed here), `npm run check:generated`, and `npm run capture:compare` must report **All 50 screenshots match**. Any pixel diff = regression; fix the code, not the baseline.
+- [ ] Update this file, commit `M2: ...`.
 
 ## 2. Goal and user decisions (binding)
 
@@ -77,10 +84,10 @@ android/                    not started (M5)
 - [x] `node tools/generate.mjs` wrote the 6 Windows generated files. Nothing imports them yet: `lib.rs` has no `mod generated;` and `App.tsx` doesn't import them. `npm run build` passes; the only vitest failure is the pre-existing one.
 - [x] Preview harness `windows/src/preview.ts`: `?tab=`, `?settings=<json>` (v6 names translated to v5), `?fixture=populated|unsupported`. `native.ts` browser branches call it; `App.tsx` uses `INITIAL_TAB = previewTab() ?? 'quick'`. With no params the behavior is unchanged.
 - [x] Capture tool `windows/scripts/capture.mjs` + `scenarios.mjs` (50 scenarios, flat checkerboard wallpaper injected by the script). It builds with vite into a temp dir, serves with `vite preview` on 127.0.0.1:4179, runs headless Edge through playwright-core (with `--hide-scrollbars` removed), waits for `.overlay-menu[data-motion="open"]`, lets animations finish, waits 250 ms, then screenshots. Output: `design/screenshots/windows/baseline/**.png` + `manifest.json` (1.5 MB). `--compare` writes to `.screenshots/` (gitignored) plus `*.diff.png`.
-- [ ] **BLOCKER — determinism.** 49/50 scenarios are byte-identical across runs; `states/quick-unsupported` differs by ~4–6k pixels, in the 4 toggle pills' borders and text only (not their fill). Cause (likely): those buttons flip enabled→disabled after the fixture loads, so their `transition: all 0.1s` opacity change promotes them to a compositor layer, and whether the layer is still promoted at capture time changes text anti-aliasing. **Fix to try next:** in `capture()`, `context.addInitScript` a style `*:not(.overlay-menu):not(.desktop-backdrop), *::before, *::after { transition: none !important; }`. Keep the panel/backdrop transitions: `transitionend` drives the motion state to `open`. Then re-capture the baseline and run `npm run capture:compare` twice; both must print "All 50 screenshots match".
-- [ ] `cargo test --manifest-path windows/src-tauri/Cargo.toml` as a baseline (not run yet). Needs VS Build Tools plus a Windows SDK with `GameInput.h`/`GameInput.lib`; the reference compiled on this machine. First build takes several minutes.
-- [ ] Delete `windows/DESIGN_SPEC.md` (superseded by `design/SPEC.md`), keep `ROADMAP.md`, write a short `windows/README.md` (dev/build/test/capture commands).
-- [ ] Commit `M1: port Windows app ...`. Stage `windows/` (not `node_modules`) and `design/screenshots/windows/baseline/`. Mention the pre-existing failing vitest (expects `guideHoldMs` 500, code uses 250; fixed in M3).
+- [x] Determinism fixed. The capture context injects `*:not(.overlay-menu):not(.desktop-backdrop), *::before, *::after { transition: none !important; }` via `addInitScript`; a `document.getAnimations()` wait plus a 250 ms settle already existed. The baseline was re-captured and **two `--compare` passes both matched 50/50**. The earlier flake was `states/quick-unsupported` (controls flip enabled→disabled after load; opacity-transition layer promotion changed text AA).
+- [x] Deleted `windows/DESIGN_SPEC.md` (superseded by `design/SPEC.md`), kept `ROADMAP.md` (links repointed; its P5 WinUI section is marked dropped), wrote `windows/README.md`.
+- [ ] `cargo test --manifest-path windows/src-tauri/Cargo.toml` — **not run yet; deferred to the start of M3** (first build takes minutes). Needs VS Build Tools plus a Windows SDK with `GameInput.h`/`GameInput.lib`; the reference compiled on this machine.
+- [x] M1 commit (see `git log`); it states that the vitest failure (`guideHoldMs` 500 vs 250) is pre-existing and `cargo test` is not yet run.
 
 ## 7. Known issues in the Windows reference (fix in M3/M4)
 
@@ -94,6 +101,7 @@ android/                    not started (M5)
 - Notifications need an MSIX/packaged build (`userNotificationListener` capability); the NSIS build always shows "Packaged build required".
 - "Frosted" panel below 100% opacity can't blur the desktop in a transparent webview → M4 DWM blur.
 - The reference uses `document.startViewTransition` for the system-tab move. Its short-height `@media (max-height: 700px)` block is the compact tier.
+- Disabled split pills (Wi-Fi/Bluetooth) are dimmed twice: `.sd-pill-split.disabled` 0.45 × `button:disabled` 0.45 ≈ 0.2. Plain disabled pills are 0.45. Fix in M3/M4 by dimming only once, then re-baseline intentionally.
 
 ## 8. Android facts and plan (M5–M7)
 

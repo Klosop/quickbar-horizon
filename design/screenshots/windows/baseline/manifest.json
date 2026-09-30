@@ -1,0 +1,503 @@
+{
+  "browser": "msedge 154.0.4258.37",
+  "viewports": {
+    "regular": {
+      "width": 1280,
+      "height": 800
+    },
+    "compact": {
+      "width": 1280,
+      "height": 640
+    },
+    "short": {
+      "width": 1280,
+      "height": 480
+    }
+  },
+  "deviceScaleFactor": 1,
+  "scenarios": [
+    {
+      "name": "regular/notifications",
+      "viewport": "regular",
+      "tab": "notifications",
+      "settings": {
+        "onboardingComplete": true
+      }
+    },
+    {
+      "name": "regular/quick",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true
+      }
+    },
+    {
+      "name": "regular/performance",
+      "viewport": "regular",
+      "tab": "performance",
+      "settings": {
+        "onboardingComplete": true
+      }
+    },
+    {
+      "name": "regular/media",
+      "viewport": "regular",
+      "tab": "media",
+      "settings": {
+        "onboardingComplete": true
+      }
+    },
+    {
+      "name": "regular/system",
+      "viewport": "regular",
+      "tab": "system",
+      "settings": {
+        "onboardingComplete": true
+      }
+    },
+    {
+      "name": "regular/settings",
+      "viewport": "regular",
+      "tab": "settings",
+      "settings": {
+        "onboardingComplete": true
+      }
+    },
+    {
+      "name": "compact/notifications",
+      "viewport": "compact",
+      "tab": "notifications",
+      "settings": {
+        "onboardingComplete": true
+      }
+    },
+    {
+      "name": "compact/quick",
+      "viewport": "compact",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true
+      }
+    },
+    {
+      "name": "compact/performance",
+      "viewport": "compact",
+      "tab": "performance",
+      "settings": {
+        "onboardingComplete": true
+      }
+    },
+    {
+      "name": "compact/media",
+      "viewport": "compact",
+      "tab": "media",
+      "settings": {
+        "onboardingComplete": true
+      }
+    },
+    {
+      "name": "compact/system",
+      "viewport": "compact",
+      "tab": "system",
+      "settings": {
+        "onboardingComplete": true
+      }
+    },
+    {
+      "name": "compact/settings",
+      "viewport": "compact",
+      "tab": "settings",
+      "settings": {
+        "onboardingComplete": true
+      }
+    },
+    {
+      "name": "short/quick",
+      "viewport": "short",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true
+      }
+    },
+    {
+      "name": "short/settings",
+      "viewport": "short",
+      "tab": "settings",
+      "settings": {
+        "onboardingComplete": true
+      }
+    },
+    {
+      "name": "states/notifications-populated",
+      "viewport": "regular",
+      "tab": "notifications",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "fixture": "populated"
+    },
+    {
+      "name": "states/media-populated",
+      "viewport": "regular",
+      "tab": "media",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "fixture": "populated"
+    },
+    {
+      "name": "states/wifi-picker",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "fixture": "populated",
+      "actions": [
+        {
+          "click": "[aria-label=\"Show Wi-Fi networks\"]"
+        },
+        {
+          "waitFor": ".connectivity-device"
+        }
+      ]
+    },
+    {
+      "name": "states/bluetooth-picker",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "fixture": "populated",
+      "actions": [
+        {
+          "click": "[aria-label=\"Show paired Bluetooth devices\"]"
+        },
+        {
+          "waitFor": ".connectivity-device"
+        }
+      ]
+    },
+    {
+      "name": "states/audio-picker",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "click": ".audio-output-trigger"
+        },
+        {
+          "waitFor": ".audio-output-option"
+        }
+      ]
+    },
+    {
+      "name": "states/quick-unsupported",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "fixture": "unsupported"
+    },
+    {
+      "name": "states/performance-unsupported",
+      "viewport": "regular",
+      "tab": "performance",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "fixture": "unsupported"
+    },
+    {
+      "name": "states/media-unsupported",
+      "viewport": "regular",
+      "tab": "media",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "fixture": "unsupported"
+    },
+    {
+      "name": "placement/regular-top-grouped",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "top",
+        "systemTabPosition": "grouped"
+      }
+    },
+    {
+      "name": "placement/regular-top-above-settings",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "top",
+        "systemTabPosition": "above-settings"
+      }
+    },
+    {
+      "name": "placement/regular-top-below-settings",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "top",
+        "systemTabPosition": "below-settings"
+      }
+    },
+    {
+      "name": "placement/regular-mid-top-grouped",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "mid-top",
+        "systemTabPosition": "grouped"
+      }
+    },
+    {
+      "name": "placement/regular-mid-top-above-settings",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "mid-top",
+        "systemTabPosition": "above-settings"
+      }
+    },
+    {
+      "name": "placement/regular-mid-top-below-settings",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "mid-top",
+        "systemTabPosition": "below-settings"
+      }
+    },
+    {
+      "name": "placement/regular-middle-grouped",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "middle",
+        "systemTabPosition": "grouped"
+      }
+    },
+    {
+      "name": "placement/regular-middle-above-settings",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "middle",
+        "systemTabPosition": "above-settings"
+      }
+    },
+    {
+      "name": "placement/regular-middle-below-settings",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "middle",
+        "systemTabPosition": "below-settings"
+      }
+    },
+    {
+      "name": "placement/regular-bottom-grouped",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "bottom",
+        "systemTabPosition": "grouped"
+      }
+    },
+    {
+      "name": "placement/regular-bottom-above-settings",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "bottom",
+        "systemTabPosition": "above-settings"
+      }
+    },
+    {
+      "name": "placement/regular-bottom-below-settings",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "bottom",
+        "systemTabPosition": "below-settings"
+      }
+    },
+    {
+      "name": "placement/compact-top-grouped",
+      "viewport": "compact",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "top",
+        "systemTabPosition": "grouped"
+      }
+    },
+    {
+      "name": "placement/compact-top-above-settings",
+      "viewport": "compact",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "top",
+        "systemTabPosition": "above-settings"
+      }
+    },
+    {
+      "name": "placement/compact-top-below-settings",
+      "viewport": "compact",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "top",
+        "systemTabPosition": "below-settings"
+      }
+    },
+    {
+      "name": "placement/compact-mid-top-grouped",
+      "viewport": "compact",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "mid-top",
+        "systemTabPosition": "grouped"
+      }
+    },
+    {
+      "name": "placement/compact-mid-top-above-settings",
+      "viewport": "compact",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "mid-top",
+        "systemTabPosition": "above-settings"
+      }
+    },
+    {
+      "name": "placement/compact-mid-top-below-settings",
+      "viewport": "compact",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "mid-top",
+        "systemTabPosition": "below-settings"
+      }
+    },
+    {
+      "name": "placement/compact-middle-grouped",
+      "viewport": "compact",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "middle",
+        "systemTabPosition": "grouped"
+      }
+    },
+    {
+      "name": "placement/compact-middle-above-settings",
+      "viewport": "compact",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "middle",
+        "systemTabPosition": "above-settings"
+      }
+    },
+    {
+      "name": "placement/compact-middle-below-settings",
+      "viewport": "compact",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "middle",
+        "systemTabPosition": "below-settings"
+      }
+    },
+    {
+      "name": "placement/compact-bottom-grouped",
+      "viewport": "compact",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "bottom",
+        "systemTabPosition": "grouped"
+      }
+    },
+    {
+      "name": "placement/compact-bottom-above-settings",
+      "viewport": "compact",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "bottom",
+        "systemTabPosition": "above-settings"
+      }
+    },
+    {
+      "name": "placement/compact-bottom-below-settings",
+      "viewport": "compact",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "bottom",
+        "systemTabPosition": "below-settings"
+      }
+    },
+    {
+      "name": "placement/position-left",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "menuPosition": "left"
+      }
+    },
+    {
+      "name": "material/opacity-60-no-dim",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "menuOpacity": 60,
+        "backgroundDim": false
+      }
+    },
+    {
+      "name": "material/accent-green",
+      "viewport": "regular",
+      "tab": "settings",
+      "settings": {
+        "onboardingComplete": true,
+        "accentColor": "#4ade80"
+      }
+    },
+    {
+      "name": "dialog/onboarding",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": false
+      }
+    }
+  ]
+}
