@@ -5,7 +5,7 @@ Read this first if you are an AI agent or a new session continuing this project.
 ## 1. Status
 
 - **Last updated:** 2026-10-01 ~04:10 (+08:00), M1 committed.
-- **Commits:** `98ccc9d` M0 scaffold · `f765ec5`/`fbd07c5` handoff docs · **M1 commit = latest `git log` entry** (Windows port + preview harness + deterministic capture + 50-shot baseline).
+- **Commits:** `98ccc9d` M0 scaffold · `f765ec5`/`fbd07c5` handoff docs · `b48bc69` **M1** (Windows port + preview harness + deterministic capture + 50-shot baseline). Working tree clean after this.
 - **Next:** M2 — Windows refactor with zero visual change (steps in §6b). `cargo test` has not been run in the new location yet; do that at the start of M3 (or earlier if convenient).
 
 ## 1b. Next up — M2 steps (not started)
