@@ -1,13 +1,13 @@
 # Quickbar Horizon — Session Handoff
 
-Read this first if you are an AI agent or a new session continuing this project. It records the goal, every decision the user made, what is done, what is in progress, and exactly how to resume. **Keep the Status section current: update it at the end of every milestone and whenever you stop mid-milestone.**
+Read this first if you are an AI agent or a new session continuing this project. It records the goal, every decision the user made, what is done, what is in progress, and exactly how to resume. **Keep §1 Status and the current milestone checklist current: update them after every completed step, not just at milestone end, because sessions can end abruptly.**
 
 ## 1. Status
 
-- **Last updated:** 2026-10-01, during M1.
-- **Done:** M0 — shared design system scaffold (commit `98ccc9d`).
-- **In progress:** M1 — Windows port. `windows/` has been copied from the reference project but is **not committed yet**. Remaining steps are in §6.
-- **Next:** M2 (Windows refactor, zero visual change).
+- **Last updated:** 2026-10-01 ~03:55 (+08:00), mid-M1.
+- **Commits:** `98ccc9d` M0 scaffold · `f765ec5` handoff doc. Everything under `windows/` and `design/screenshots/windows/` is **uncommitted work in progress** (safe on disk).
+- **In progress:** M1 — Windows port. Done so far (on disk): copy, pinned deps + `npm install`, generated files, preview harness, capture tool, a 50-shot baseline. **Current blocker:** capture determinism (one flaky scenario; details and fix in §6).
+- **Next:** finish M1 (§6), then M2 (Windows refactor, zero visual change).
 
 ## 2. Goal and user decisions (binding)
 
@@ -73,13 +73,14 @@ android/                    not started (M5)
 ## 6. M1 — remaining steps (check off as you go)
 
 - [x] Copy reference → `windows/` (excluded `node_modules`, `target`, `dist`, `gen`, logs, iOS/Android icon sets, reference `.gitignore`).
-- [ ] Pin dependencies to exact versions: npm versions from `windows/package-lock.json` (PowerShell: `ConvertFrom-Json -AsHashTable`). Cargo.lock already locks tauri 2.11.5, tauri-build 2.6.3, tauri-plugin-autostart 2.5.1, tauri-plugin-global-shortcut 2.3.2, windows 0.62.2, wmi 0.18.4, serde_json 1.0.150, cc 1.2.67. Then `npm install` in `windows/`.
-- [ ] Run `node tools/generate.mjs` (writes windows generated files). `npm run build` (tsc + vite) must pass with them present (not imported yet in M1).
-- [ ] Browser preview harness, no visual change: in `src/native.ts` browser branch, merge URL params over defaults: `?tab=<id>`, `?settings=<json>` (use `onboardingComplete:true` to hide the onboarding dialog), `?fixture=<name>` for snapshot variants. The initial tab in `App.tsx` comes from `?tab`.
-- [ ] Screenshot tool `windows/scripts/capture.mjs` using **playwright-core** (pinned exactly, `channel: 'msedge'`, no browser download; Edge is installed). Viewports: 1280×800 (regular), 1280×640 (compact), 1280×480 (short). Wait for `.overlay-menu[data-motion="open"]`, then screenshot with animations disabled. Scenarios: 6 tabs × tiers, left position, category × system placements, opacity 60, onboarding dialog. Output to `design/screenshots/windows/baseline/` (committed). Add a compare mode for M2 (byte-identical, else pixel diff via in-browser canvas).
-- [ ] `cargo test --manifest-path windows/src-tauri/Cargo.toml` as a baseline. Needs VS Build Tools plus a Windows SDK with `GameInput.h`/`GameInput.lib`; the reference compiled on this machine.
-- [ ] Remove `windows/DESIGN_SPEC.md` (superseded by `design/SPEC.md`), keep `ROADMAP.md`, and write `windows/README.md`.
-- [ ] Commit `M1: port Windows app ...`. Mention the pre-existing failing vitest (expects `guideHoldMs` 500, the code uses 250; fixed in M3).
+- [x] Pin deps to exact versions in `windows/package.json`. The package is renamed `quickbar-horizon-windows`; scripts added: `check:generated`, `capture`, `capture:compare`; devDependency `playwright-core` 1.63.0 added. Ran `npm install`; the lock is updated with no version changes. Cargo.lock already locks tauri 2.11.5, tauri-build 2.6.3, autostart 2.5.1, global-shortcut 2.3.2, windows 0.62.2, wmi 0.18.4.
+- [x] `node tools/generate.mjs` wrote the 6 Windows generated files. Nothing imports them yet: `lib.rs` has no `mod generated;` and `App.tsx` doesn't import them. `npm run build` passes; the only vitest failure is the pre-existing one.
+- [x] Preview harness `windows/src/preview.ts`: `?tab=`, `?settings=<json>` (v6 names translated to v5), `?fixture=populated|unsupported`. `native.ts` browser branches call it; `App.tsx` uses `INITIAL_TAB = previewTab() ?? 'quick'`. With no params the behavior is unchanged.
+- [x] Capture tool `windows/scripts/capture.mjs` + `scenarios.mjs` (50 scenarios, flat checkerboard wallpaper injected by the script). It builds with vite into a temp dir, serves with `vite preview` on 127.0.0.1:4179, runs headless Edge through playwright-core (with `--hide-scrollbars` removed), waits for `.overlay-menu[data-motion="open"]`, lets animations finish, waits 250 ms, then screenshots. Output: `design/screenshots/windows/baseline/**.png` + `manifest.json` (1.5 MB). `--compare` writes to `.screenshots/` (gitignored) plus `*.diff.png`.
+- [ ] **BLOCKER — determinism.** 49/50 scenarios are byte-identical across runs; `states/quick-unsupported` differs by ~4–6k pixels, in the 4 toggle pills' borders and text only (not their fill). Cause (likely): those buttons flip enabled→disabled after the fixture loads, so their `transition: all 0.1s` opacity change promotes them to a compositor layer, and whether the layer is still promoted at capture time changes text anti-aliasing. **Fix to try next:** in `capture()`, `context.addInitScript` a style `*:not(.overlay-menu):not(.desktop-backdrop), *::before, *::after { transition: none !important; }`. Keep the panel/backdrop transitions: `transitionend` drives the motion state to `open`. Then re-capture the baseline and run `npm run capture:compare` twice; both must print "All 50 screenshots match".
+- [ ] `cargo test --manifest-path windows/src-tauri/Cargo.toml` as a baseline (not run yet). Needs VS Build Tools plus a Windows SDK with `GameInput.h`/`GameInput.lib`; the reference compiled on this machine. First build takes several minutes.
+- [ ] Delete `windows/DESIGN_SPEC.md` (superseded by `design/SPEC.md`), keep `ROADMAP.md`, write a short `windows/README.md` (dev/build/test/capture commands).
+- [ ] Commit `M1: port Windows app ...`. Stage `windows/` (not `node_modules`) and `design/screenshots/windows/baseline/`. Mention the pre-existing failing vitest (expects `guideHoldMs` 500, code uses 250; fixed in M3).
 
 ## 7. Known issues in the Windows reference (fix in M3/M4)
 
