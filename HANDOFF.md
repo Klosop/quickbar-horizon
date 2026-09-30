@@ -1,0 +1,117 @@
+# Quickbar Horizon — Session Handoff
+
+Read this first if you are an AI agent or a new session continuing this project. It records the goal, every decision the user made, what is done, what is in progress, and exactly how to resume. **Keep the Status section current: update it at the end of every milestone and whenever you stop mid-milestone.**
+
+## 1. Status
+
+- **Last updated:** 2026-10-01, during M1.
+- **Done:** M0 — shared design system scaffold (commit `98ccc9d`).
+- **In progress:** M1 — Windows port. `windows/` has been copied from the reference project but is **not committed yet**. Remaining steps are in §6.
+- **Next:** M2 (Windows refactor, zero visual change).
+
+## 2. Goal and user decisions (binding)
+
+Steam Deck–style Quick Access Menu (QAM) for **Windows** and **Android** landscape handhelds, with a consistent UI on both.
+
+- Architecture: **native app per platform + one shared design system** (`design/` + `contract/`, generated into both apps).
+- **The Windows (Tauri) build's design is the gold standard.** Keep the Steam Deck look as-is; improvements are welcome if they keep or exceed it. The Android mockup/skeleton was unfinished: do not use it as a design source.
+- Frameworks (user said "whatever is best, you recommend"): Windows = **Tauri 2 + React 19 + Rust**; Android = **Kotlin + Jetpack Compose**, overlay hosted by an **AccessibilityService**. The old WinUI 3 migration plan is **dropped**.
+- **Same 6 tabs on both platforms**: Notifications, Quick Settings, Performance, Media, System Power, Overlay Settings.
+- Android: stock permissions first; **Shizuku/root optional**. Target device: **Android 13 (API 33)**, Unisoc T606, model unknown, **landscape-only handheld**.
+- All 5 improvements approved: (1) real OS background blur, (2) height tiers (regular/compact/dense), (3) no-stutter open, (4) controller button-hint bar, (5) haptics/controller rumble.
+- Git: **local only, no remote, never push.** The user approved **one commit per milestone** (and small docs commits like this handoff). Stage specific paths; do not use `git add .`.
+- **Never modify the reference folders** (§3).
+
+## 3. Paths
+
+| What | Path |
+| --- | --- |
+| Repo (work here) | `C:\Users\Klosop\Documents\APERSONAL-PROJECTS\quickbar-horizon-revised` |
+| Windows reference (read-only) | `C:\Users\Klosop\Documents\APERSONAL-PROJECTS\quickbar-horizon` |
+| Android reference (read-only) | `C:\Users\Klosop\Documents\APERSONAL-PROJECTS\quickbar-horizon-pocket` |
+
+## 4. Repo layout and conventions
+
+```
+design/tokens.json          colors, text roles, sizes, height tiers, motion, material, interaction
+design/icons/lucide.json    Lucide 1.21.0 geometry (43 icons) + LICENSE.lucide (ISC)
+design/SPEC.md              merged design + behavior contract (read it)
+design/screenshots/         reference screenshots (per platform/tier/tab)
+contract/settings.json      settings schema v6: type, default, min/max/step, options, legacy values, labels, platforms
+contract/tabs.json          6 tabs: id, title, tooltip, icon, group (category/system/footer)
+tools/generate.mjs          design+contract -> platform code; --check (drift), --all, --out DIR
+tools/generate.test.mjs     16 tests; run `npm test` at repo root
+tools/import-icons.mjs      add icons: node tools/import-icons.mjs --from <node_modules/lucide-react> <names...>
+windows/                    Tauri app (M1 in progress)
+android/                    not started (M5)
+```
+
+- The generator writes a platform's files only when its marker exists (`windows/package.json`, `android/settings.gradle.kts`). Outputs:
+  - `windows/src/generated/{tokens.css, tokens.ts, icons.tsx, contract.ts}`
+  - `windows/src-tauri/src/generated/{mod.rs, contract.rs}`
+  - `android/app/src/main/java/dev/quickbar/horizon/generated/{Tokens.kt, Icons.kt, Contract.kt}`
+- Never hand-edit `generated/`. Commit sources and generated files together; `node tools/generate.mjs --check` must pass.
+- CSS variables: colors `--sd-<kebab>` (same names as the reference CSS), sizes `--qh-<kebab>`, text `--qh-text-<role>-size/-weight`, motion `--qh-ease-*`/`--qh-dur-*`, tier values (`--qh-tab-height`, `--qh-content-padding-y`, …) overridden in `@media (max-height: 700px)` and `(max-height: 500px)`. Sidebar metrics: `--qh-category-height-grouped/-separate`, `--qh-category-half-*`, `--qh-footer-space-*`.
+- Settings v6 renames `categoryTabsPosition`: `current`→`top`, `lower`→`mid-top` (legacy values still parsed). Ranges unified: `dimAmount` 0–80/5, `menuOpacity` 30–100/5, `guideHoldMs` 50–1000/50. New: `backgroundBlur`, `buttonHints`, `haptics`; Windows-only `startAtLogin`, `gameBarGuideDisabled`; Android-only `triggerKeyCode` (default 110 = KEYCODE_BUTTON_MODE), `privilegedBackend` (none/shizuku/root).
+- Fonts: the reference never bundled Inter, so it actually rendered **Segoe UI**; the Windows stack now says so explicitly. Android must bundle **Selawik** (Microsoft, OFL, Segoe UI–metric compatible). It hasn't been downloaded yet; verify the license when you add it.
+- Line endings: LF everywhere (`.gitattributes`), CRLF for `.bat/.cmd/.ps1`. Repo-local `core.autocrlf=false`.
+
+## 5. Milestone plan
+
+| # | Milestone | Acceptance |
+| --- | --- | --- |
+| M0 ✅ | Scaffold design system | tests green, `98ccc9d` |
+| M1 ⏳ | Port Windows app to `windows/`, pin deps, browser preview harness, baseline screenshots | builds; baseline PNGs committed; commit |
+| M2 | Split `App.tsx` (1.9k lines) into components/tabs/hooks; consume generated tokens/icons/contract | screenshots **pixel-identical** to M1 baseline; commit |
+| M3 | Windows fixes (§7) | `npm test` + `cargo test` green; commit |
+| M4 | Windows improvements: height tiers (dense), button-hint bar, DWM background blur, controller rumble | build/tests green; new reference screenshots; commit |
+| M5 | Android scaffold: pinned toolchain, Compose app, generated code, component library 1:1 with Windows, AccessibilityService overlay host, trigger key, custom spatial focus | `assembleDebug` + unit tests green; commit |
+| M6 | Android tabs + stock integrations (NotificationListener, media sessions, audio, brightness, DND, battery, global actions), capability-gated | build green; commit |
+| M7 | Android privileged tier (Shizuku + root shell: Wi-Fi/BT/airplane/telemetry/restart/shutdown) | build green; commit |
+| M8 | Parity pass: emulator + Windows screenshots side by side, fix drift, finalize SPEC/READMEs | commit |
+
+## 6. M1 — remaining steps (check off as you go)
+
+- [x] Copy reference → `windows/` (excluded `node_modules`, `target`, `dist`, `gen`, logs, iOS/Android icon sets, reference `.gitignore`).
+- [ ] Pin dependencies to exact versions: npm versions from `windows/package-lock.json` (PowerShell: `ConvertFrom-Json -AsHashTable`). Cargo.lock already locks tauri 2.11.5, tauri-build 2.6.3, tauri-plugin-autostart 2.5.1, tauri-plugin-global-shortcut 2.3.2, windows 0.62.2, wmi 0.18.4, serde_json 1.0.150, cc 1.2.67. Then `npm install` in `windows/`.
+- [ ] Run `node tools/generate.mjs` (writes windows generated files). `npm run build` (tsc + vite) must pass with them present (not imported yet in M1).
+- [ ] Browser preview harness, no visual change: in `src/native.ts` browser branch, merge URL params over defaults: `?tab=<id>`, `?settings=<json>` (use `onboardingComplete:true` to hide the onboarding dialog), `?fixture=<name>` for snapshot variants. The initial tab in `App.tsx` comes from `?tab`.
+- [ ] Screenshot tool `windows/scripts/capture.mjs` using **playwright-core** (pinned exactly, `channel: 'msedge'`, no browser download; Edge is installed). Viewports: 1280×800 (regular), 1280×640 (compact), 1280×480 (short). Wait for `.overlay-menu[data-motion="open"]`, then screenshot with animations disabled. Scenarios: 6 tabs × tiers, left position, category × system placements, opacity 60, onboarding dialog. Output to `design/screenshots/windows/baseline/` (committed). Add a compare mode for M2 (byte-identical, else pixel diff via in-browser canvas).
+- [ ] `cargo test --manifest-path windows/src-tauri/Cargo.toml` as a baseline. Needs VS Build Tools plus a Windows SDK with `GameInput.h`/`GameInput.lib`; the reference compiled on this machine.
+- [ ] Remove `windows/DESIGN_SPEC.md` (superseded by `design/SPEC.md`), keep `ROADMAP.md`, and write `windows/README.md`.
+- [ ] Commit `M1: port Windows app ...`. Mention the pre-existing failing vitest (expects `guideHoldMs` 500, the code uses 250; fixed in M3).
+
+## 7. Known issues in the Windows reference (fix in M3/M4)
+
+- `src/App.tsx` is a 1,889-line monolith (16 `useState`, 16 refs): split it in M2.
+- Stale test: `src/navigation.test.ts` expects `guideHoldMs` 500, `categoryTabsPosition` 'lower', `systemTabPosition` 'grouped', `startAtLogin` true; the code defaults differ. The README says a 500 ms hold, the spec says 250.
+- Settings ranges disagree between UI and Rust (`settings.rs` clamps opacity 30–100, dim 0–80, hold 50–2000; UI sliders allow 20–100, 0–100, 50–1000). Now unified by the contract.
+- Blocking work in synchronous Tauri commands (runs on the main thread): `get_system_snapshot`, `set_radio_enabled`, `set_airplane_mode`, `control_media`, `seek_media`, `set_power_mode`, `set_audio_output` (`src-tauri/src/lib.rs`). Make them async + `spawn_blocking`.
+- The snapshot publisher emits the full snapshot every 1.5 s, including the base64 album art (up to 4 MB). Move artwork out (separate command/event keyed by track).
+- The controller thread polls every 16 ms even while hidden; it also calls `settings.load()` every tick. Idle when hidden.
+- `system.rs` uses `reg.exe` for the Game Bar registry value: replace with the Win32 registry API (the `Win32_System_Registry` feature is already enabled).
+- Notifications need an MSIX/packaged build (`userNotificationListener` capability); the NSIS build always shows "Packaged build required".
+- "Frosted" panel below 100% opacity can't blur the desktop in a transparent webview → M4 DWM blur.
+- The reference uses `document.startViewTransition` for the system-tab move. Its short-height `@media (max-height: 700px)` block is the compact tier.
+
+## 8. Android facts and plan (M5–M7)
+
+- **Toolchain:** use Android Studio's JBR `C:\Program Files\Android\Android Studio\jbr` (JDK 21). The default `java` is Zulu 25, which the old project's build choked on. SDK: `C:\Users\Klosop\AppData\Local\Android\Sdk` (platforms 34, 36.1; build-tools 34.0.0/36.1.0/37.0.0; platform-tools; emulator; system image android-33; AVD `Pixel_7`). No NDK, no cmdline-tools. Gradle 9.3.0 is cached in `~/.gradle`. Pick a mutually compatible AGP/Kotlin/Gradle set and verify it online before pinning.
+- App id/package `dev.quickbar.horizon`; generated code in `dev.quickbar.horizon.generated`. Device is API 33; background blur needs API 31+.
+- Overlay host: AccessibilityService with a `TYPE_ACCESSIBILITY_OVERLAY` window (no overlay permission needed), key filtering (`flagRequestFilterKeyEvents`) for the trigger button and D-pad while open, global actions (lock screen, screenshot, home, recents, power dialog). Keep the window attached and pre-composed while hidden (not focusable/touchable) for no-stutter open. Also add a Quick Settings tile to open the overlay.
+- NotificationListenerService provides notifications and MediaSession access. Capability tiers and the per-feature matrix are in `design/SPEC.md` §8.
+- Do not reuse the old skeleton's code. Its bugs: `currentWindowMetrics` on API < 30, non-foreground service, `FLAG_NOT_FOCUSABLE` overlay can't get keys, AGP 8.5/Kotlin 2.0 with a Gradle 9.3 wrapper, and a 786 MB `java_pid*.hprof` crash dump.
+- The dense tier (≤500 dp tall) is the normal Android layout (a landscape handheld is ≈360–411 dp tall); the minimum supported height is 360.
+
+## 9. Environment and tool quirks
+
+- Windows 11 25H2 (build 26200), Node 24.15, cargo 1.95 (only the `x86_64-pc-windows-msvc` target), Python 3.14, Edge installed, .NET 9, git 2.54 (identity "Klosop").
+- lean-ctx MCP: `ctx_shell` blocks `Get-ChildItem` (allowlist), and `ctx_read` is locked to the `quickbar-horizon-pocket` root. Use the native `read`/`write`/`shell` tools for other folders.
+- `node --test tools/` fails on Node 24 (the directory is resolved as a module); use `npm test` / `node --test tools/generate.test.mjs`.
+
+## 10. How to resume
+
+1. `git -C <repo> log --oneline` and `git -C <repo> status --short`. Compare with §1.
+2. At the repo root: `npm test` and `node tools/generate.mjs --check`.
+3. Continue from the first unchecked step of the current milestone (§6 for M1). Write the next milestone's steps into this file before starting it.
+4. At milestone end: verify (build/tests/screenshots), update §1 and the checklist, commit sources + generated files + this file.

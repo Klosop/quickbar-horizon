@@ -2,6 +2,8 @@
 
 A controller-first, Steam Deck–style quick access menu for **Windows** and **Android** landscape handhelds. Two native apps, one design system.
 
+Continuing this work in a new session? Start with [HANDOFF.md](HANDOFF.md).
+
 ```
 design/      tokens.json, icons/, SPEC.md, screenshots/   ← how it looks
 contract/    settings.json, tabs.json                     ← what it stores and shows
