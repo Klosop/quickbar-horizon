@@ -1,0 +1,33 @@
+# Dependencies and build output
+node_modules/
+dist/
+target/
+build/
+out/
+.gradle/
+.kotlin/
+.cxx/
+.externalNativeBuild/
+
+# Machine-local configuration
+local.properties
+*.keystore
+*.jks
+.env
+.env.*
+
+# Logs, dumps, caches
+*.log
+*.hprof
+.vite/
+.cache/
+
+# Editors and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Transient screenshot runs (reference sets under design/screenshots are tracked)
+.screenshots/

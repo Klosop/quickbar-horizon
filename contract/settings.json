@@ -1,0 +1,174 @@
+{
+  "$comment": "Overlay settings shared by every platform. Generated into TypeScript, Rust and Kotlin by tools/generate.mjs. Stored values outside a range are clamped and snapped to the step; unknown enum values fall back to the default; `legacy` lists accepted historic values.",
+  "version": 6,
+  "settings": [
+    {
+      "key": "backgroundDim",
+      "type": "boolean",
+      "default": true,
+      "label": "Background Dim",
+      "description": "Darken the game behind Quickbar"
+    },
+    {
+      "key": "dimAmount",
+      "type": "integer",
+      "default": 30,
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "label": "Background dim amount"
+    },
+    {
+      "key": "backgroundBlur",
+      "type": "boolean",
+      "default": false,
+      "label": "Background Blur",
+      "description": "Blur the game behind Quickbar (uses more GPU)"
+    },
+    {
+      "key": "menuOpacity",
+      "type": "integer",
+      "default": 100,
+      "min": 30,
+      "max": 100,
+      "step": 5,
+      "label": "Menu opacity"
+    },
+    {
+      "key": "menuPosition",
+      "type": "enum",
+      "default": "right",
+      "label": "Menu Position",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "key": "categoryTabsPosition",
+      "type": "enum",
+      "default": "mid-top",
+      "label": "Category Tabs",
+      "options": [
+        { "value": "top", "label": "Top", "legacy": ["current"] },
+        { "value": "mid-top", "label": "Mid Top", "legacy": ["lower"] },
+        { "value": "middle", "label": "Middle" },
+        { "value": "bottom", "label": "Bottom" }
+      ]
+    },
+    {
+      "key": "systemTabPosition",
+      "type": "enum",
+      "default": "above-settings",
+      "label": "System Power Tab",
+      "options": [
+        { "value": "grouped", "label": "Grouped" },
+        { "value": "above-settings", "label": "Above Settings" },
+        { "value": "below-settings", "label": "Below Settings" }
+      ]
+    },
+    {
+      "key": "autoDismiss",
+      "type": "boolean",
+      "default": true,
+      "label": "Auto-Dismiss",
+      "description": {
+        "windows": "Click outside the panel to close",
+        "android": "Tap outside the panel to close"
+      }
+    },
+    {
+      "key": "accentColor",
+      "type": "color",
+      "default": "#1a9fff",
+      "label": "Accent Color",
+      "presets": ["#1a9fff", "#4ade80", "#e7a438", "#ef4444", "#e8e8e8"]
+    },
+    {
+      "key": "guideActivationMode",
+      "type": "enum",
+      "default": "hold",
+      "label": "GUIDE Activation",
+      "description": "Choose press or hold to toggle Quickbar",
+      "options": [
+        { "value": "press", "label": "Press" },
+        { "value": "hold", "label": "Hold" }
+      ]
+    },
+    {
+      "key": "guideHoldMs",
+      "type": "integer",
+      "default": 250,
+      "min": 50,
+      "max": 1000,
+      "step": 50,
+      "unit": "ms",
+      "label": "GUIDE Hold"
+    },
+    {
+      "key": "buttonHints",
+      "type": "boolean",
+      "default": true,
+      "label": "Button Hints",
+      "description": "Show controller button hints while a controller is connected"
+    },
+    {
+      "key": "haptics",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "windows": "Controller Rumble",
+        "android": "Haptic Feedback"
+      },
+      "description": {
+        "windows": "Rumble the controller when a held action confirms",
+        "android": "Vibrate on selection and confirmed actions"
+      }
+    },
+    {
+      "key": "startAtLogin",
+      "type": "boolean",
+      "default": false,
+      "platforms": ["windows"],
+      "label": "Start at Login",
+      "description": "Keep GUIDE detection ready after sign-in"
+    },
+    {
+      "key": "gameBarGuideDisabled",
+      "type": "boolean",
+      "default": false,
+      "platforms": ["windows"],
+      "label": "Reserve GUIDE for Quickbar"
+    },
+    {
+      "key": "triggerKeyCode",
+      "type": "integer",
+      "default": 110,
+      "min": 0,
+      "max": 1000,
+      "step": 1,
+      "platforms": ["android"],
+      "label": "Trigger Button",
+      "description": "Controller button that opens Quickbar"
+    },
+    {
+      "key": "privilegedBackend",
+      "type": "enum",
+      "default": "none",
+      "platforms": ["android"],
+      "label": "Privileged Access",
+      "description": "Optional Shizuku or root access for system toggles",
+      "options": [
+        { "value": "none", "label": "Off" },
+        { "value": "shizuku", "label": "Shizuku" },
+        { "value": "root", "label": "Root" }
+      ]
+    },
+    {
+      "key": "onboardingComplete",
+      "type": "boolean",
+      "default": false,
+      "label": "Onboarding complete"
+    }
+  ]
+}

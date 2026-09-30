@@ -1,0 +1,12 @@
+{
+  "$comment": "Sidebar tabs shared by every platform. `group`: category tabs move with categoryTabsPosition; the system tab follows systemTabPosition; footer tabs stay pinned above the bottom edge.",
+  "defaultTab": "quick",
+  "tabs": [
+    { "id": "notifications", "title": "Notifications", "tooltip": "Notifications", "icon": "bell", "group": "category" },
+    { "id": "quick", "title": "Quick Settings", "tooltip": "Quick Settings", "icon": "sliders-horizontal", "group": "category" },
+    { "id": "performance", "title": "Performance", "tooltip": "Performance", "icon": "gauge", "group": "category" },
+    { "id": "media", "title": "Media Controls", "tooltip": "Media", "icon": "music-2", "group": "category" },
+    { "id": "system", "title": "System Power", "tooltip": "System Power", "icon": "power", "group": "system" },
+    { "id": "settings", "title": "Overlay Settings", "tooltip": "Quickbar Settings", "icon": "settings", "group": "footer" }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "quickbar-horizon-revised",
+  "private": true,
+  "type": "module",
+  "description": "Quickbar Horizon monorepo tooling: design-token and contract generation.",
+  "scripts": {
+    "generate": "node tools/generate.mjs",
+    "generate:check": "node tools/generate.mjs --check",
+    "test": "node --test tools/generate.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
