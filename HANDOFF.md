@@ -33,7 +33,7 @@ Changes:
   - Track visibility in an `AtomicBool` set by `overlay::show/hide`. Today the loop calls `window.is_visible()`, a main-thread round-trip, every 16 ms.
   - While hidden and GUIDE is not held, block on the GUIDE channel instead of polling.
   - Read settings only on GUIDE events.
-- [ ] Registry: replace `reg.exe` in `system.rs` (Game Bar binding) with the Win32 registry API (`Win32_System_Registry` is already enabled).
+- [x] Registry: `system.rs` now uses `RegGetValueW`/`RegSetKeyValueW`/`RegDeleteKeyValueW` on HKCU (no more `reg.exe`). Deleting an already-missing value counts as restored. A round-trip test uses a scratch key `HKCU\Software\QuickbarHorizonRegistryTest` that is deleted afterwards. cargo 18/18.
 - [ ] UX bugs found in M2 (fix + intentional re-baseline):
   - Disabled split pills and the disabled mute icon are dimmed twice (0.45 × 0.45).
   - Range inputs show no focus ring (`input[type=range]:focus { outline: none }`). Show controller focus on `.sd-slider-container:focus-within`, and add a focused-slider scenario.

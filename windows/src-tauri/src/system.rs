@@ -45,8 +45,20 @@ use crate::{
 };
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-const GAME_BAR_KEY: &str = r"HKCU\Software\Microsoft\GameBar";
-const GAME_BAR_GUIDE_VALUE: &str = "UseNexusForGameBarEnabled";
+use windows::{
+    Win32::{
+        Foundation::{ERROR_FILE_NOT_FOUND, ERROR_SUCCESS},
+        System::Registry::{
+            HKEY_CURRENT_USER, REG_DWORD, RRF_RT_REG_DWORD, RegDeleteKeyValueW, RegGetValueW,
+            RegSetKeyValueW,
+        },
+    },
+    core::w,
+};
+
+// Under HKEY_CURRENT_USER.
+const GAME_BAR_KEY: PCWSTR = w!("Software\\Microsoft\\GameBar");
+const GAME_BAR_GUIDE_VALUE: PCWSTR = w!("UseNexusForGameBarEnabled");
 const POLICY_CONFIG_CLIENT: GUID = GUID::from_u128(0x870af99c_171d_4f9e_af0d_e63df40c2bc9);
 
 #[repr(transparent)]
@@ -908,52 +920,48 @@ fn memory_state() -> Result<(f64, f64, f32), String> {
     Ok((total - available, total, status.dwMemoryLoad as f32))
 }
 
-fn read_registry_dword(key: &str, value: &str) -> Option<u32> {
-    let output = hidden_command("reg.exe")
-        .args(["query", key, "/v", value])
-        .output()
-        .ok()?;
-    if !output.status.success() {
-        return None;
-    }
-    String::from_utf8_lossy(&output.stdout)
-        .lines()
-        .find(|line| line.contains(value))
-        .and_then(|line| line.split_whitespace().last())
-        .and_then(|raw| raw.strip_prefix("0x"))
-        .and_then(|raw| u32::from_str_radix(raw, 16).ok())
-}
-
-fn write_registry_dword(key: &str, value: &str, data: u32) -> Result<(), String> {
-    let status = hidden_command("reg.exe")
-        .args([
-            "add",
+/// Reads a REG_DWORD under HKEY_CURRENT_USER; `None` when the value is missing.
+fn read_registry_dword(key: PCWSTR, value: PCWSTR) -> Option<u32> {
+    let mut data = 0u32;
+    let mut size = std::mem::size_of::<u32>() as u32;
+    let status = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
             key,
-            "/v",
             value,
-            "/t",
-            "REG_DWORD",
-            "/d",
-            &data.to_string(),
-            "/f",
-        ])
-        .status()
-        .map_err(|error| error.to_string())?;
-    status
-        .success()
-        .then_some(())
-        .ok_or_else(|| "could not update the Xbox Game Bar controller binding".into())
+            RRF_RT_REG_DWORD,
+            None,
+            Some((&mut data as *mut u32).cast()),
+            Some(&mut size),
+        )
+    };
+    (status == ERROR_SUCCESS).then_some(data)
 }
 
-fn delete_registry_value(key: &str, value: &str) -> Result<(), String> {
-    let status = hidden_command("reg.exe")
-        .args(["delete", key, "/v", value, "/f"])
-        .status()
-        .map_err(|error| error.to_string())?;
-    if status.success() || read_registry_dword(key, value).is_none() {
+/// Writes a REG_DWORD under HKEY_CURRENT_USER, creating the key if needed.
+fn write_registry_dword(key: PCWSTR, value: PCWSTR, data: u32) -> Result<(), String> {
+    let status = unsafe {
+        RegSetKeyValueW(
+            HKEY_CURRENT_USER,
+            key,
+            value,
+            REG_DWORD.0,
+            Some((&data as *const u32).cast()),
+            std::mem::size_of::<u32>() as u32,
+        )
+    };
+    (status == ERROR_SUCCESS).then_some(()).ok_or_else(|| {
+        format!("could not update the Xbox Game Bar controller binding (error {})", status.0)
+    })
+}
+
+/// Deletes a value under HKEY_CURRENT_USER; a value that is already absent counts as deleted.
+fn delete_registry_value(key: PCWSTR, value: PCWSTR) -> Result<(), String> {
+    let status = unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, key, value) };
+    if status == ERROR_SUCCESS || status == ERROR_FILE_NOT_FOUND {
         Ok(())
     } else {
-        Err("could not restore the Xbox Game Bar controller binding".into())
+        Err(format!("could not restore the Xbox Game Bar controller binding (error {})", status.0))
     }
 }
 
@@ -967,6 +975,29 @@ fn hidden_command(program: &str) -> Command {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn registry_dword_round_trip() {
+        // Scratch key under HKCU, deleted afterwards (it never has subkeys).
+        const KEY: PCWSTR = w!("Software\\QuickbarHorizonRegistryTest");
+        const VALUE: PCWSTR = w!("RoundTrip");
+        struct Cleanup;
+        impl Drop for Cleanup {
+            fn drop(&mut self) {
+                let _ = unsafe { windows::Win32::System::Registry::RegDeleteKeyW(HKEY_CURRENT_USER, KEY) };
+            }
+        }
+        let _cleanup = Cleanup;
+
+        assert_eq!(read_registry_dword(KEY, VALUE), None);
+        write_registry_dword(KEY, VALUE, 0).expect("write 0");
+        assert_eq!(read_registry_dword(KEY, VALUE), Some(0));
+        write_registry_dword(KEY, VALUE, 1).expect("write 1");
+        assert_eq!(read_registry_dword(KEY, VALUE), Some(1));
+        delete_registry_value(KEY, VALUE).expect("delete");
+        assert_eq!(read_registry_dword(KEY, VALUE), None);
+        delete_registry_value(KEY, VALUE).expect("deleting a missing value succeeds");
+    }
 
     #[test]
     fn cpu_usage_uses_kernel_and_user_deltas() {
