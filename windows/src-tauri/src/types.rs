@@ -63,7 +63,9 @@ pub struct MediaState {
     pub status_message: String,
     pub position_seconds: f64,
     pub duration_seconds: f64,
-    pub thumbnail_data_url: Option<String>,
+    /// Identifies the current track's artwork when it is available; fetch the
+    /// image itself with `get_media_artwork` (kept out of the periodic snapshot).
+    pub artwork_key: Option<String>,
 }
 
 impl Default for MediaState {
@@ -83,7 +85,7 @@ impl Default for MediaState {
             status_message: String::new(),
             position_seconds: 0.0,
             duration_seconds: 0.0,
-            thumbnail_data_url: None,
+            artwork_key: None,
         }
     }
 }

@@ -5,6 +5,7 @@ import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import type { OverlaySettings } from './generated/contract'
 import {
+  previewArtwork,
   previewBluetoothDevices,
   previewNotifications,
   previewSettings,
@@ -119,6 +120,10 @@ export const controlMedia = (action: MediaAction) =>
 
 export const seekMedia = (positionSeconds: number) =>
   command<void>('seek_media', { positionSeconds })
+
+/** Artwork data URL for MediaState.artworkKey, or null once the track changed. */
+export const getMediaArtwork = (key: string) =>
+  isTauri() ? command<string | null>('get_media_artwork', { key }) : Promise.resolve(previewArtwork(key))
 
 export const openWindowsSettings = (page: WindowsSettingsPage) =>
   command<void>('open_windows_settings', { page })

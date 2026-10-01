@@ -8,12 +8,14 @@ import type { MediaState } from '../types'
 
 interface MediaTabProps {
   media: MediaState
+  /** Artwork data URL for the current track, when available. */
+  artwork: string | null
   position: number
   onSeek: (position: number) => void
   runCommand: RunCommand
 }
 
-export function MediaTab({ media, position, onSeek, runCommand }: MediaTabProps) {
+export function MediaTab({ media, artwork, position, onSeek, runCommand }: MediaTabProps) {
   const duration = Math.max(0, media.durationSeconds)
   const displayed = Math.min(duration, Math.max(0, position))
   const progress = duration > 0 ? (displayed / duration) * 100 : 0
@@ -23,7 +25,7 @@ export function MediaTab({ media, position, onSeek, runCommand }: MediaTabProps)
       <h2 className="qam-section-title">Currently Playing</h2>
       <div className="media-now-playing">
         <div className="media-art">
-          {media.thumbnailDataUrl ? <img src={media.thumbnailDataUrl} alt="" /> : <Music size={40} />}
+          {artwork ? <img src={artwork} alt="" /> : <Music size={40} />}
         </div>
         <div className="media-copy">
           {media.available && media.applicationName && (

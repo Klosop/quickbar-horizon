@@ -51,7 +51,8 @@ export interface MediaState {
   statusMessage: string
   positionSeconds: number
   durationSeconds: number
-  thumbnailDataUrl: string | null
+  /** Set when artwork is available; fetch it with getMediaArtwork(key). */
+  artworkKey: string | null
 }
 
 export interface AudioOutputDevice {
@@ -197,6 +198,6 @@ export const EMPTY_SNAPSHOT: SystemSnapshot = {
     statusMessage: 'Seeking is unavailable from Media preview.',
     positionSeconds: 0,
     durationSeconds: 0,
-    thumbnailDataUrl: null,
+    artworkKey: null,
   },
 }

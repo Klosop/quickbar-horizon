@@ -9,6 +9,7 @@ import { useConnectivity } from './hooks/useConnectivity'
 import { useFocusMemory } from './hooks/useFocusMemory'
 import { useHoldAction } from './hooks/useHoldAction'
 import { useLatest } from './hooks/useLatest'
+import { useMediaArtwork } from './hooks/useMediaArtwork'
 import { useMediaPosition } from './hooks/useMediaPosition'
 import { useNotificationFeed } from './hooks/useNotificationFeed'
 import { useOverlayMotion } from './hooks/useOverlayMotion'
@@ -176,6 +177,7 @@ function App() {
 
   const overlay = settings.value
   const { snapshot } = system
+  const artwork = useMediaArtwork(snapshot.media.artworkKey)
 
   return (
     <main className="app-wrapper" style={{ '--sd-bg-active': overlay.accentColor } as CSSProperties}>
@@ -215,6 +217,7 @@ function App() {
             {activeTab === 'media' && (
               <MediaTab
                 media={snapshot.media}
+                artwork={artwork}
                 position={media.position}
                 onSeek={media.queueSeek}
                 runCommand={system.runCommand}

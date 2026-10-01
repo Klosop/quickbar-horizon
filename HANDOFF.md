@@ -28,7 +28,13 @@ Changes:
 - [ ] Settings ranges: `SettingsTab` sliders use `SETTING_RANGES` (dim 0–80, opacity 30–100, hold 50–1000) and the `LEGACY_SLIDER_RANGES` shim is removed. Intentional re-baseline of the settings scenarios.
 - [ ] Remove the dead "Always use Energy Saver" path: UI row, `set_energy_saver_always_on`, the `energySaver*` snapshot fields and the capability. The Rust side always errors and ROADMAP says not to restore it; it is only visible in the browser preview. Re-baseline the performance scenarios.
 - [x] Off-main-thread commands: `lib.rs` has a `blocking()` helper (spawn_blocking). These are now async on the blocking pool: snapshot, volume/mute/mic, brightness, radios, airplane, audio output, power mode, system actions (sleep/hibernate block until resume), media control/seek. The cheap sync commands stay sync: settings load/save, OSK, Settings URIs, Game Bar registry, hide/exit. cargo 18/18.
-- [ ] Artwork out of the periodic snapshot: send `artworkKey` in `MediaState` and add a `get_media_artwork` command. The UI fetches artwork only when the key changes (base64 up to 4 MB currently ships every 1.5 s).
+- [x] Artwork out of the periodic snapshot:
+  - `MediaState.artworkKey` (Rust `artwork_key`) is set once the cache holds art for the track.
+  - The new async `get_media_artwork(key)` returns the cached data URL.
+  - The UI hook `useMediaArtwork` fetches once per key and ignores stale results.
+  - The preview serves `previewArtwork('preview-artwork')`.
+  - `states/media-populated` waits for `.media-art img`. The baseline `manifest.json` still lists the old actions; refresh it with the next full `npm run capture`.
+  - 72/72 identical, cargo 19/19.
 - [x] Idle controller loop:
   - `overlay.rs` keeps an `AtomicBool` (`is_visible()`) in sync in `show`/`hide`; close requests go through `overlay::hide`. The snapshot publisher and controller read the flag, so there are no main-thread `is_visible()` calls.
   - The controller thread blocks on one `Signal { Guide(bool), Wake }` channel while hidden with GUIDE up; `show`/`hide` send `Wake`.

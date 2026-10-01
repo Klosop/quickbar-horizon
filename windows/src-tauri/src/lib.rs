@@ -208,6 +208,14 @@ async fn seek_media(position_seconds: f64) -> Result<(), String> {
     blocking(move || system::seek_media(position_seconds)).await
 }
 
+/// Artwork for `MediaState.artworkKey`; fetched once per track instead of
+/// travelling (up to 4 MB of base64) with every periodic snapshot.
+#[tauri::command]
+async fn get_media_artwork(key: String, state: State<'_, AppState>) -> Result<Option<String>, String> {
+    let system = Arc::clone(&state.system);
+    blocking(move || Ok(system.media_artwork(&key))).await
+}
+
 #[tauri::command]
 fn open_windows_settings(page: String) -> Result<(), String> {
     system::open_windows_settings(&page)
@@ -374,6 +382,7 @@ pub fn run() {
             open_onscreen_keyboard,
             control_media,
             seek_media,
+            get_media_artwork,
             open_windows_settings,
             configure_game_bar,
             hide_overlay,

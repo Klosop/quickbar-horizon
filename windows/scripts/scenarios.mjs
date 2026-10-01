@@ -42,7 +42,13 @@ export const SCENARIOS = [
   ...['quick', 'settings'].map((tab) => scenario({ name: `short/${tab}`, viewport: 'short', tab })),
 
   scenario({ name: 'states/notifications-populated', tab: 'notifications', fixture: 'populated' }),
-  scenario({ name: 'states/media-populated', tab: 'media', fixture: 'populated' }),
+  scenario({
+    name: 'states/media-populated',
+    tab: 'media',
+    fixture: 'populated',
+    // Artwork is fetched separately from the snapshot.
+    actions: [{ waitFor: '.media-art img' }],
+  }),
   scenario({
     name: 'states/wifi-picker',
     fixture: 'populated',

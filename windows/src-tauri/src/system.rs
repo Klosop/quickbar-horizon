@@ -203,6 +203,13 @@ impl SystemService {
         self.brightness.set(value)
     }
 
+    /// The cached artwork data URL for `key` (from `MediaState::artwork_key`),
+    /// or `None` once the track has changed.
+    pub fn media_artwork(&self, key: &str) -> Option<String> {
+        let cache = self.media_artwork.lock().ok()?;
+        (cache.key == key).then(|| cache.data_url.clone()).flatten()
+    }
+
     pub fn audio_generation(&self) -> u64 {
         self.audio_changes.generation()
     }
@@ -669,7 +676,7 @@ fn media_state(artwork_cache: &Mutex<MediaArtworkCache>) -> Result<MediaState, S
         album.len(),
         album
     );
-    let thumbnail_data_url = cached_media_artwork(artwork_cache, &artwork_key, &properties);
+    let has_artwork = cache_media_artwork(artwork_cache, &artwork_key, &properties);
 
     Ok(MediaState {
         available: true,
@@ -689,7 +696,7 @@ fn media_state(artwork_cache: &Mutex<MediaArtworkCache>) -> Result<MediaState, S
         status_message,
         position_seconds: position.max(0.0),
         duration_seconds: duration.max(0.0),
-        thumbnail_data_url,
+        artwork_key: has_artwork.then_some(artwork_key),
     })
 }
 
@@ -735,14 +742,19 @@ fn clean_media_text(value: windows::core::Result<windows::core::HSTRING>) -> Opt
         .filter(|text| !text.is_empty())
 }
 
-fn cached_media_artwork(
+/// Loads the current track's artwork into the cache (retrying a failed read
+/// every 2 s) and reports whether it is available. The image is served
+/// separately by `SystemService::media_artwork`.
+fn cache_media_artwork(
     cache: &Mutex<MediaArtworkCache>,
     key: &str,
     properties: &GlobalSystemMediaTransportControlsSessionMediaProperties,
-) -> Option<String> {
+) -> bool {
     const RETRY_DELAY: Duration = Duration::from_secs(2);
 
-    let mut cache = cache.lock().ok()?;
+    let Ok(mut cache) = cache.lock() else {
+        return false;
+    };
     if cache.key != key {
         cache.key = key.to_owned();
         cache.data_url = None;
@@ -757,7 +769,7 @@ fn cached_media_artwork(
         cache.last_attempt = Some(now);
         cache.data_url = read_media_thumbnail(properties).ok().flatten();
     }
-    cache.data_url.clone()
+    cache.data_url.is_some()
 }
 
 fn read_media_thumbnail(

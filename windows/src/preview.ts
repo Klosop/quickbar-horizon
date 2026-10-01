@@ -60,6 +60,13 @@ const ARTWORK = `data:image/svg+xml,${encodeURIComponent(
     '</svg>',
 )}`
 
+const PREVIEW_ARTWORK_KEY = 'preview-artwork'
+
+/** Mirrors the native get_media_artwork command for the preview fixture. */
+export function previewArtwork(key: string): string | null {
+  return key === PREVIEW_ARTWORK_KEY ? ARTWORK : null
+}
+
 export function previewSnapshot(): SystemSnapshot {
   const snapshot = structuredClone(EMPTY_SNAPSHOT)
   const kind = fixture()
@@ -81,7 +88,7 @@ export function previewSnapshot(): SystemSnapshot {
       statusMessage: '',
       positionSeconds: 83,
       durationSeconds: 245,
-      thumbnailDataUrl: ARTWORK,
+      artworkKey: PREVIEW_ARTWORK_KEY,
     }
   }
 
