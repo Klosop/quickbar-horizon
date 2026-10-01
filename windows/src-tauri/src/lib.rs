@@ -2,6 +2,7 @@ mod audio_events;
 mod bluetooth;
 mod brightness;
 mod controller;
+mod generated;
 mod notifications;
 mod overlay;
 mod power;
@@ -12,6 +13,7 @@ mod wifi;
 
 use std::{sync::Arc, thread, time::Duration};
 
+use generated::contract::OverlaySettings;
 use settings::SettingsStore;
 use system::SystemService;
 use tauri::{
@@ -21,9 +23,7 @@ use tauri::{
 };
 use tauri_plugin_autostart::ManagerExt as AutostartManagerExt;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
-use types::{
-    BluetoothDeviceInfo, NotificationFeed, OverlaySettings, PowerMode, SystemSnapshot, WifiNetwork,
-};
+use types::{BluetoothDeviceInfo, NotificationFeed, PowerMode, SystemSnapshot, WifiNetwork};
 
 struct AppState {
     settings: Arc<SettingsStore>,

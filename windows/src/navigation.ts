@@ -1,4 +1,5 @@
-import type { ControllerAction, TabId } from './types'
+import { tabOrder, type TabId } from './generated/contract'
+import type { ControllerAction } from './types'
 
 export type FocusDirection = 'up' | 'down' | 'left' | 'right'
 
@@ -13,14 +14,7 @@ export interface RectLike {
 
 const selector = '[data-focusable]:not([disabled]):not([aria-disabled="true"])'
 
-export const TAB_ORDER: readonly TabId[] = [
-  'notifications',
-  'quick',
-  'performance',
-  'media',
-  'system',
-  'settings',
-]
+export const TAB_ORDER: readonly TabId[] = tabOrder('above-settings')
 
 export function getFocusableElements(root: ParentNode = document): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(selector)).filter((element) => {

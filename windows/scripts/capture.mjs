@@ -7,14 +7,15 @@
 //   options:
 //     --set <name>          reference set (default: baseline)
 //     --only <substring>    limit to matching scenario names
-//     --dom-map a:b,c:d     compare mode: apply text replacements to reference DOM
-//                           snapshots first (declares intentional renames)
+//     --dom-map <file.json> compare mode: JSON array of [from, to] text replacements
+//                           applied to reference DOM snapshots first (declares
+//                           intentional renames)
 //
 // Compare mode exits 1 when any screenshot or DOM snapshot differs; it writes the
 // actual files plus <name>.diff.png next to each mismatch in .screenshots/.
 
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -35,14 +36,13 @@ function parseArgs(argv) {
   }
   const set = option('--set', 'baseline')
   if (!/^[a-z0-9-]+$/.test(set)) throw new Error(`Invalid --set name: ${set}`)
-  const domMap = (option('--dom-map', '') ?? '')
-    .split(',')
-    .filter(Boolean)
-    .map((pair) => {
-      const [from, to] = pair.split(':')
-      if (!from || to === undefined) throw new Error(`Invalid --dom-map entry: ${pair}`)
-      return [from, to]
-    })
+  const domMapFile = option('--dom-map', null)
+  let domMap = []
+  if (domMapFile) {
+    domMap = JSON.parse(readFileSync(path.resolve(domMapFile), 'utf8'))
+    const valid = Array.isArray(domMap) && domMap.every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every((part) => typeof part === 'string' && part))
+    if (!valid) throw new Error(`--dom-map must be a JSON array of [from, to] string pairs: ${domMapFile}`)
+  }
   return { compare: argv.includes('--compare'), set, only: option('--only', null), domMap }
 }
 

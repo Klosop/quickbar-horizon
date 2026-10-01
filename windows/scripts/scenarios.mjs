@@ -121,6 +121,16 @@ export const SCENARIOS = [
     settings: { menuPosition: 'left', accentColor: '#ef4444' },
     actions: [{ click: '.settings-actions .secondary-action' }, { waitFor: '.overlay-menu.right' }],
   }),
+  // Moving the System Power tab must stick (the reference build re-ran its init
+  // effect here and could reload, and so revert, the settings).
+  scenario({
+    name: 'interaction/system-tab-move',
+    tab: 'settings',
+    actions: [
+      { click: '.system-tab-position-setting button:nth-child(3)' },
+      { waitFor: '.qam-sidebar.system-tab-below-settings' },
+    ],
+  }),
 
   ...['regular', 'compact'].flatMap((viewport) =>
     CATEGORY_POSITIONS.flatMap((categoryTabsPosition) =>

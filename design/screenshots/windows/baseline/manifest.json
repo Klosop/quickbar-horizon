@@ -485,6 +485,22 @@
       ]
     },
     {
+      "name": "interaction/system-tab-move",
+      "viewport": "regular",
+      "tab": "settings",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "click": ".system-tab-position-setting button:nth-child(3)"
+        },
+        {
+          "waitFor": ".qam-sidebar.system-tab-below-settings"
+        }
+      ]
+    },
+    {
       "name": "placement/regular-top-grouped",
       "viewport": "regular",
       "tab": "quick",

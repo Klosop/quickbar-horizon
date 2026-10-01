@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SETTINGS_VERSION, tabOrder } from './generated/contract'
 import { transitionMotionState } from './motion'
 import { cycleTab, findSpatialIndex, steppedValue, type RectLike } from './navigation'
 import { DEFAULT_SETTINGS } from './types'
@@ -13,14 +14,14 @@ const rect = (left: number, top: number, width = 10, height = 10): RectLike => (
 })
 
 describe('overlay settings defaults', () => {
-  it('uses the approved guide hold and right-side layout', () => {
-    expect(DEFAULT_SETTINGS.version).toBe(5)
+  it('match the shared settings contract', () => {
+    expect(DEFAULT_SETTINGS.version).toBe(SETTINGS_VERSION)
     expect(DEFAULT_SETTINGS.guideActivationMode).toBe('hold')
-    expect(DEFAULT_SETTINGS.guideHoldMs).toBe(500)
+    expect(DEFAULT_SETTINGS.guideHoldMs).toBe(250)
     expect(DEFAULT_SETTINGS.menuPosition).toBe('right')
-    expect(DEFAULT_SETTINGS.categoryTabsPosition).toBe('lower')
-    expect(DEFAULT_SETTINGS.systemTabPosition).toBe('grouped')
-    expect(DEFAULT_SETTINGS.startAtLogin).toBe(true)
+    expect(DEFAULT_SETTINGS.categoryTabsPosition).toBe('mid-top')
+    expect(DEFAULT_SETTINGS.systemTabPosition).toBe('above-settings')
+    expect(DEFAULT_SETTINGS.startAtLogin).toBe(false)
   })
 })
 
@@ -42,9 +43,7 @@ describe('controller navigation', () => {
   it('cycles tabs in both directions', () => {
     expect(cycleTab('quick', 1)).toBe('performance')
     expect(cycleTab('notifications', -1)).toBe('settings')
-    expect(cycleTab('settings', 1, [
-      'notifications', 'quick', 'performance', 'media', 'settings', 'system',
-    ])).toBe('system')
+    expect(cycleTab('settings', 1, tabOrder('below-settings'))).toBe('system')
   })
 
   it('selects the nearest spatial target in the requested direction', () => {

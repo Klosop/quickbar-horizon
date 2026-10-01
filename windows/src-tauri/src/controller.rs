@@ -9,7 +9,7 @@ use std::{
 
 use tauri::{Emitter, Manager};
 
-use crate::{overlay, settings::SettingsStore};
+use crate::{generated::contract::GuideActivationMode, overlay, settings::SettingsStore};
 
 const BUTTON_A: u32 = 0x0004;
 const BUTTON_B: u32 = 0x0008;
@@ -155,7 +155,7 @@ pub fn start(app: tauri::AppHandle, settings: std::sync::Arc<SettingsStore>) -> 
             loop {
                 let now = Instant::now();
                 let current_settings = settings.load();
-                let press_mode = current_settings.guide_activation_mode == "press";
+                let press_mode = current_settings.guide_activation_mode == GuideActivationMode::Press;
                 let mut press_requested = false;
                 while let Ok(pressed) = receiver.try_recv() {
                     press_requested |= press.update(pressed);
@@ -168,7 +168,7 @@ pub fn start(app: tauri::AppHandle, settings: std::sync::Arc<SettingsStore>) -> 
                     }
                 } else {
                     hold.set_pressed(press.pressed, now);
-                    let threshold = Duration::from_millis(current_settings.guide_hold_ms);
+                    let threshold = Duration::from_millis(u64::from(current_settings.guide_hold_ms));
                     if hold.tick(now, threshold) {
                         let _ = overlay::toggle(&app);
                     }

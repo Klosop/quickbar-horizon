@@ -1,6 +1,9 @@
+// Typed bridge to the Rust backend. In the browser preview every read returns
+// harness data (preview.ts) and every write rejects, like an unsupported command.
 import { invoke } from '@tauri-apps/api/core'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import { getCurrentWindow } from '@tauri-apps/api/window'
+import type { OverlaySettings } from './generated/contract'
 import {
   previewBluetoothDevices,
   previewNotifications,
@@ -8,19 +11,26 @@ import {
   previewSnapshot,
   previewWifiNetworks,
 } from './preview'
-import {
-  type BluetoothDeviceInfo,
-  type ControllerAction,
-  type MediaAction,
-  type NotificationFeed,
-  type OverlaySettings,
-  type PowerMode,
-  type PowerSource,
-  type RadioKind,
-  type SystemPowerAction,
-  type SystemSnapshot,
-  type WifiNetwork,
+import type {
+  BluetoothDeviceInfo,
+  ControllerAction,
+  MediaAction,
+  NotificationFeed,
+  PowerMode,
+  PowerSource,
+  RadioKind,
+  SystemPowerAction,
+  SystemSnapshot,
+  WifiNetwork,
 } from './types'
+
+export type WindowsSettingsPage =
+  | 'wifi'
+  | 'bluetooth'
+  | 'sound'
+  | 'display'
+  | 'battery-saver'
+  | 'notifications'
 
 const isTauri = () => '__TAURI_INTERNALS__' in window
 
@@ -110,9 +120,7 @@ export const controlMedia = (action: MediaAction) =>
 export const seekMedia = (positionSeconds: number) =>
   command<void>('seek_media', { positionSeconds })
 
-export const openWindowsSettings = (
-  page: 'wifi' | 'bluetooth' | 'sound' | 'display' | 'battery-saver' | 'notifications',
-) =>
+export const openWindowsSettings = (page: WindowsSettingsPage) =>
   command<void>('open_windows_settings', { page })
 
 export const hideOverlay = () =>

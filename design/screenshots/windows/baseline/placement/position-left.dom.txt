@@ -2,7 +2,7 @@
   <div class="app-container">
     <button aria-label="Close Quickbar" class="desktop-backdrop dimmed" data-motion="open" style="--dim-opacity: 0.3" type="button">
     <section class="left overlay-menu" data-motion="open" style="backdrop-filter: none; background-color: rgb(36, 38, 43)">
-      <nav aria-label="Quickbar sections" class="qam-sidebar system-tab-above-settings tabs-lower">
+      <nav aria-label="Quickbar sections" class="qam-sidebar system-tab-above-settings tabs-mid-top">
         <div class="qam-category-tabs">
           <button class="qam-tab" data-focusable="true" title="Notifications" type="button">
             <svg aria-hidden="true" class="lucide lucide-bell" fill="none" height="25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="25" xmlns="http://www.w3.org/2000/svg">

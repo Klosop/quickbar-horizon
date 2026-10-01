@@ -32,7 +32,7 @@
   transition: top var(--qh-dur-sidebar-placement) var(--qh-ease-standard);
 }
 
-.qam-sidebar.tabs-lower .qam-category-tabs {
+.qam-sidebar.tabs-mid-top .qam-category-tabs {
   top: clamp(
     var(--qh-sidebar-padding-y),
     calc(var(--qh-sidebar-mid-top-anchor) - var(--qam-category-half)),

@@ -1,3 +1,5 @@
+import { MOTION } from './generated/tokens'
+
 export type OverlayMotionState = 'closed' | 'opening' | 'open' | 'closing'
 export type OverlayMotionEvent =
   | 'open-request'
@@ -6,9 +8,9 @@ export type OverlayMotionEvent =
   | 'close-finished'
   | 'hide-failed'
 
-export const OPEN_DURATION_MS = 220
-export const CLOSE_DURATION_MS = 180
-export const CLOSE_FALLBACK_MS = CLOSE_DURATION_MS + 100
+export const OPEN_DURATION_MS = MOTION.duration.open
+export const CLOSE_DURATION_MS = MOTION.duration.close
+export const CLOSE_FALLBACK_MS = MOTION.duration.closeFallback
 
 export function transitionMotionState(
   current: OverlayMotionState,

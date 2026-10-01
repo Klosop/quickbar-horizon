@@ -4,19 +4,40 @@ Read this first if you are an AI agent or a new session continuing this project.
 
 ## 1. Status
 
-- **Last updated:** 2026-10-01 ~13:20 (+08:00), M2 in progress.
-- **Commits:** `98ccc9d` M0 · `b48bc69` M1 · `8001961` M2 prep (71-scenario reference set with DOM snapshots, from unchanged M1 app code). Docs commits in between.
-- **Verified baselines:** `npm run capture:compare` gives 71/71 pixels + DOM identical, deterministic over 2 runs. `cargo test` passes 15/15 (first run, 2m26s cold build). vitest has 1 pre-existing failure.
-- **In progress:** M2 refactor (steps in §1b). After every step run `npm run capture:compare` in `windows/`; it must stay 71/71.
+- **Last updated:** 2026-10-01 ~14:10 (+08:00), M2 committed.
+- **Commits:** `98ccc9d` M0 · `b48bc69` M1 · `8001961` M2 prep · `9925bbf` M2.1 (icons + CSS) · **M2** = latest `git log` entry. Docs commits in between.
+- **Verified at M2:**
+  - `npm run capture:compare` gives 72/72 pixels + DOM identical on 2 passes. No PNG changed from the pre-refactor baseline; only DOM text changed, from the declared v6 renames.
+  - `cargo test` 17/17, vitest 6/6, oxlint 0 warnings, `npm run build` ✓, `check:generated` ✓.
+- **Next:** M3, steps in §1b.
 
-## 1b. M2 steps
+### M2 summary (done)
 
-- [x] Prep: capture.mjs records normalized DOM outlines (`*.dom.txt`) and supports `hover`/`press`/`key` actions; `--dom-map from:to,...` declares intentional DOM renames in compare mode. Scenarios: states, interactions (optimistic update + error toast, Escape close, reset), short placements; the `short` viewport is now 1280×540 so the dense tier (≤500) stays out of M2.
-- [x] Icons: `App.tsx` imports from `./generated/icons` (lucide-identical DOM incl. class names); `lucide-react` dependency removed. Verified 71/71.
-- [x] CSS: `src/styles/*.css` (index.css imports in cascade order: tokens → base → shell → sidebar → content → controls → pickers → performance → media → system → notifications → settings → overlays → accessibility). Design values come from `var(--sd-*)`/`var(--qh-*)`; one-off spacing stays literal on purpose (no borrowing other components' tokens). Dead rules removed, including `::-webkit-scrollbar` (Chromium ignores it once `scrollbar-color` is set). The tier media query is replaced by tier vars. Old `App.css`/`index.css` deleted. Verified 71/71; a probe confirmed `::view-transition-group` durations resolve from tokens (180ms).
-- [ ] TS split: `components/`, `tabs/`, `hooks/`; App.tsx = composition. Stable callbacks via refs so the init effect runs once. This fixes the reference bug where changing System Power Tab position re-ran init and could reload/revert settings.
-- [ ] Settings v6 contract: TS uses `generated/contract.ts` (`sanitizeSettings`, `SETTING_OPTIONS`, `tabOrder`, `TAB_TITLES`); Rust uses `generated/contract.rs` (`mod generated;`), settings.rs migrates <v6 files on load. CSS classes `tabs-lower`/`tabs-current` → `tabs-mid-top`/`tabs-top`; compare with `--dom-map tabs-lower:tabs-mid-top,tabs-current:tabs-top`.
-- [ ] Fix the stale vitest; gate = `npm run build`, `npm test`, `cargo test`, `npm run check:generated`, `capture:compare` 71/71; update this file; commit `M2: ...`.
+Windows UI layout:
+- `src/App.tsx` (composition only), `components/`, `tabs/`, `hooks/`.
+- `styles/` holds the tokenized CSS split.
+- `generated/` holds the icons, tokens and contract.
+
+Changes:
+- Settings are contract v6 on both sides. Rust uses `generated/contract.rs` via `mod generated;`, and `settings.rs` migrates files older than v6 on load.
+- The init effect now runs once, so moving the System Power tab no longer re-runs init and reverts settings (new scenario `interaction/system-tab-move`).
+- Slider ranges deliberately still match the reference build (`LEGACY_SLIDER_RANGES` in `tabs/SettingsTab.tsx`) to keep M2 pixel-identical.
+
+## 1b. M3 steps (Windows fixes; not started)
+
+- [ ] Settings ranges: `SettingsTab` sliders use `SETTING_RANGES` (dim 0–80, opacity 30–100, hold 50–1000) and the `LEGACY_SLIDER_RANGES` shim is removed. Intentional re-baseline of the settings scenarios.
+- [ ] Remove the dead "Always use Energy Saver" path: UI row, `set_energy_saver_always_on`, the `energySaver*` snapshot fields and the capability. The Rust side always errors and ROADMAP says not to restore it; it is only visible in the browser preview. Re-baseline the performance scenarios.
+- [ ] Off-main-thread commands: Tauri sync commands run on the main thread. Make the blocking ones `async` + `spawn_blocking`: `get_system_snapshot`, `set_radio_enabled`, `set_airplane_mode`, `control_media`, `seek_media`, `set_power_mode`, `set_audio_output`, `set_master_volume`/mute, `perform_system_action`, `configure_game_bar`.
+- [ ] Artwork out of the periodic snapshot: send `artworkKey` in `MediaState` and add a `get_media_artwork` command. The UI fetches artwork only when the key changes (base64 up to 4 MB currently ships every 1.5 s).
+- [ ] Idle controller loop:
+  - Track visibility in an `AtomicBool` set by `overlay::show/hide`. Today the loop calls `window.is_visible()`, a main-thread round-trip, every 16 ms.
+  - While hidden and GUIDE is not held, block on the GUIDE channel instead of polling.
+  - Read settings only on GUIDE events.
+- [ ] Registry: replace `reg.exe` in `system.rs` (Game Bar binding) with the Win32 registry API (`Win32_System_Registry` is already enabled).
+- [ ] UX bugs found in M2 (fix + intentional re-baseline):
+  - Disabled split pills and the disabled mute icon are dimmed twice (0.45 × 0.45).
+  - Range inputs show no focus ring (`input[type=range]:focus { outline: none }`). Show controller focus on `.sd-slider-container:focus-within`, and add a focused-slider scenario.
+- [ ] Gate: `npm test`, `cargo test`, `npm run build`, `check:generated`, `capture:compare` (re-baselined only where intended; review each changed PNG). Update this file and commit `M3: ...`.
 
 ## 2. Goal and user decisions (binding)
 
@@ -70,8 +91,8 @@ android/                    not started (M5)
 | # | Milestone | Acceptance |
 | --- | --- | --- |
 | M0 ✅ | Scaffold design system | tests green, `98ccc9d` |
-| M1 ⏳ | Port Windows app to `windows/`, pin deps, browser preview harness, baseline screenshots | builds; baseline PNGs committed; commit |
-| M2 | Split `App.tsx` (1.9k lines) into components/tabs/hooks; consume generated tokens/icons/contract | screenshots **pixel-identical** to M1 baseline; commit |
+| M1 ✅ | Port Windows app to `windows/`, pin deps, browser preview harness, baseline screenshots | builds; baseline PNGs committed; commit |
+| M2 ✅ | Split `App.tsx` (1.9k lines) into components/tabs/hooks; consume generated tokens/icons/contract | screenshots **pixel-identical** to M1 baseline; commit |
 | M3 | Windows fixes (§7) | `npm test` + `cargo test` green; commit |
 | M4 | Windows improvements: height tiers (dense), button-hint bar, DWM background blur, controller rumble | build/tests green; new reference screenshots; commit |
 | M5 | Android scaffold: pinned toolchain, Compose app, generated code, component library 1:1 with Windows, AccessibilityService overlay host, trigger key, custom spatial focus | `assembleDebug` + unit tests green; commit |
@@ -88,7 +109,7 @@ android/                    not started (M5)
 - [x] Capture tool `windows/scripts/capture.mjs` + `scenarios.mjs` (50 scenarios, flat checkerboard wallpaper injected by the script). It builds with vite into a temp dir, serves with `vite preview` on 127.0.0.1:4179, runs headless Edge through playwright-core (with `--hide-scrollbars` removed), waits for `.overlay-menu[data-motion="open"]`, lets animations finish, waits 250 ms, then screenshots. Output: `design/screenshots/windows/baseline/**.png` + `manifest.json` (1.5 MB). `--compare` writes to `.screenshots/` (gitignored) plus `*.diff.png`.
 - [x] Determinism fixed. The capture context injects `*:not(.overlay-menu):not(.desktop-backdrop), *::before, *::after { transition: none !important; }` via `addInitScript`; a `document.getAnimations()` wait plus a 250 ms settle already existed. The baseline was re-captured and **two `--compare` passes both matched 50/50**. The earlier flake was `states/quick-unsupported` (controls flip enabled→disabled after load; opacity-transition layer promotion changed text AA).
 - [x] Deleted `windows/DESIGN_SPEC.md` (superseded by `design/SPEC.md`), kept `ROADMAP.md` (links repointed; its P5 WinUI section is marked dropped), wrote `windows/README.md`.
-- [ ] `cargo test --manifest-path windows/src-tauri/Cargo.toml` — **not run yet; deferred to the start of M3** (first build takes minutes). Needs VS Build Tools plus a Windows SDK with `GameInput.h`/`GameInput.lib`; the reference compiled on this machine.
+- [x] `cargo test --manifest-path windows/src-tauri/Cargo.toml`: run during M2 prep, 15/15 on the unmodified port (17/17 after M2).
 - [x] M1 commit (see `git log`); it states that the vitest failure (`guideHoldMs` 500 vs 250) is pre-existing and `cargo test` is not yet run.
 
 ## 7. Known issues in the Windows reference (fix in M3/M4)

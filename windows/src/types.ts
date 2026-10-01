@@ -1,4 +1,11 @@
-export type TabId = 'notifications' | 'quick' | 'performance' | 'media' | 'system' | 'settings'
+// System state exchanged with the Rust backend. Settings and tabs live in the
+// shared contract (generated/contract.ts) and are re-exported here.
+export {
+  DEFAULT_SETTINGS,
+  type OverlaySettings,
+  type TabId,
+} from './generated/contract'
+
 export type RadioKind = 'wifi' | 'bluetooth'
 export type PowerMode = 'efficiency' | 'balanced' | 'performance'
 export type PowerSource = 'ac' | 'battery' | 'unknown'
@@ -116,23 +123,6 @@ export interface SystemSnapshot {
   media: MediaState
 }
 
-export interface OverlaySettings {
-  version: number
-  backgroundDim: boolean
-  dimAmount: number
-  menuOpacity: number
-  menuPosition: 'left' | 'right'
-  categoryTabsPosition: 'current' | 'lower' | 'middle' | 'bottom'
-  systemTabPosition: 'grouped' | 'above-settings' | 'below-settings'
-  autoDismiss: boolean
-  accentColor: string
-  startAtLogin: boolean
-  guideActivationMode: 'press' | 'hold'
-  guideHoldMs: number
-  gameBarGuideDisabled: boolean
-  onboardingComplete: boolean
-}
-
 export type ControllerAction =
   | 'up'
   | 'down'
@@ -144,23 +134,6 @@ export type ControllerAction =
   | 'cancel'
   | 'previous-tab'
   | 'next-tab'
-
-export const DEFAULT_SETTINGS: OverlaySettings = {
-  version: 5,
-  backgroundDim: true,
-  dimAmount: 30,
-  menuOpacity: 100,
-  menuPosition: 'right',
-  categoryTabsPosition: 'lower',
-  systemTabPosition: 'above-settings',
-  autoDismiss: true,
-  accentColor: '#1a9fff',
-  startAtLogin: false,
-  guideActivationMode: 'hold',
-  guideHoldMs: 250,
-  gameBarGuideDisabled: false,
-  onboardingComplete: false,
-}
 
 export const EMPTY_SNAPSHOT: SystemSnapshot = {
   capabilities: {

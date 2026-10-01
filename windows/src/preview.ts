@@ -8,21 +8,18 @@
 
 import {
   DEFAULT_SETTINGS,
+  TABS,
+  sanitizeSettings,
+  type OverlaySettings,
+  type TabId,
+} from './generated/contract'
+import {
   EMPTY_SNAPSHOT,
   type BluetoothDeviceInfo,
   type NotificationFeed,
-  type OverlaySettings,
   type SystemSnapshot,
-  type TabId,
   type WifiNetwork,
 } from './types'
-
-const TAB_IDS: readonly TabId[] = ['notifications', 'quick', 'performance', 'media', 'system', 'settings']
-
-// Settings v6 renamed two category tab positions; this build still stores v5 names.
-const LEGACY_VALUES: Partial<Record<keyof OverlaySettings, Record<string, string>>> = {
-  categoryTabsPosition: { top: 'current', 'mid-top': 'lower' },
-}
 
 type Fixture = 'default' | 'populated' | 'unsupported'
 
@@ -35,31 +32,21 @@ function fixture(): Fixture {
 
 export function previewTab(): TabId | null {
   const value = params().get('tab')
-  return TAB_IDS.find((tab) => tab === value) ?? null
+  return TABS.find((tab) => tab.id === value)?.id ?? null
 }
 
+/** Defaults merged with `?settings=`, validated exactly like stored settings. */
 export function previewSettings(): OverlaySettings {
-  const settings = structuredClone(DEFAULT_SETTINGS)
   const raw = params().get('settings')
-  if (!raw) return settings
-
-  let overrides: unknown
+  let overrides: unknown = null
   try {
-    overrides = JSON.parse(raw)
+    overrides = raw ? JSON.parse(raw) : null
   } catch {
-    return settings
+    overrides = null
   }
-  if (typeof overrides !== 'object' || overrides === null || Array.isArray(overrides)) return settings
-
-  for (const [key, value] of Object.entries(overrides)) {
-    if (!(key in settings)) continue
-    const name = key as keyof OverlaySettings
-    const translated = typeof value === 'string' ? LEGACY_VALUES[name]?.[value] ?? value : value
-    if (typeof translated === typeof settings[name]) {
-      Object.assign(settings, { [name]: translated })
-    }
-  }
-  return settings
+  const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value)
+  return sanitizeSettings(isRecord(overrides) ? { ...DEFAULT_SETTINGS, ...overrides } : DEFAULT_SETTINGS)
 }
 
 const ARTWORK = `data:image/svg+xml,${encodeURIComponent(

@@ -75,7 +75,7 @@ Mid Top/Middle/Bottom clamp so the block never overlaps the footer (`footerSpace
 
 ### Content
 
-Header row: uppercase tab title left; controller glyph (accent, when connected) and battery glyph + percentage right. Content scrolls vertically; the sidebar never scrolls. Scrollbar 8 wide, 4 radius, 44 minimum thumb.
+Header row: uppercase tab title left; controller glyph (accent, when connected) and battery glyph + percentage right. Content scrolls vertically; the sidebar never scrolls. Windows uses the platform thin scrollbar (`scrollbar-width: thin`) with a `scrollThumb` thumb on a transparent track and a stable gutter; Android draws the equivalent thumb from `scrollbarWidth`, `scrollThumbRadius` and `scrollThumbMin`.
 
 ### Button hints
 
