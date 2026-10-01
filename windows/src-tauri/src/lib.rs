@@ -280,11 +280,7 @@ fn start_snapshot_publisher(app: tauri::AppHandle, system: Arc<SystemService>) {
             loop {
                 audio_generation =
                     system.wait_for_audio_change(audio_generation, Duration::from_millis(1_500));
-                let visible = app
-                    .get_webview_window("main")
-                    .and_then(|window| window.is_visible().ok())
-                    .unwrap_or(false);
-                if visible {
+                if overlay::is_visible() {
                     let _ = app.emit("system-state", system.snapshot());
                 }
             }
@@ -345,7 +341,7 @@ pub fn run() {
                     move |event| {
                         if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                             api.prevent_close();
-                            let _ = window.hide();
+                            let _ = overlay::hide(window.app_handle());
                         }
                     }
                 });

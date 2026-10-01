@@ -7,9 +7,13 @@ use std::{
     time::{Duration, Instant},
 };
 
-use tauri::{Emitter, Manager};
+use tauri::Emitter;
 
-use crate::{generated::contract::GuideActivationMode, overlay, settings::SettingsStore};
+use crate::{
+    generated::contract::{GuideActivationMode, OverlaySettings},
+    overlay,
+    settings::SettingsStore,
+};
 
 const BUTTON_A: u32 = 0x0004;
 const BUTTON_B: u32 = 0x0008;
@@ -32,7 +36,14 @@ const DIRECTION_BINDINGS: [(u32, &str); 4] = [
     (DPAD_RIGHT | STICK_RIGHT, "right"),
 ];
 
-static GUIDE_SENDER: OnceLock<Mutex<Option<Sender<bool>>>> = OnceLock::new();
+/// Messages for the controller thread: GUIDE edges from GameInput, and wake-ups
+/// when the overlay shows or hides (the thread sleeps while there is nothing to poll).
+enum Signal {
+    Guide(bool),
+    Wake,
+}
+
+static SIGNALS: OnceLock<Mutex<Option<Sender<Signal>>>> = OnceLock::new();
 
 unsafe extern "C" {
     fn qh_gameinput_start(callback: extern "C" fn(bool)) -> i32;
@@ -40,14 +51,23 @@ unsafe extern "C" {
     fn qh_gameinput_poll() -> u32;
 }
 
-extern "C" fn guide_callback(pressed: bool) {
-    if let Some(sender) = GUIDE_SENDER
+fn send(signal: Signal) {
+    if let Some(sender) = SIGNALS
         .get()
         .and_then(|slot| slot.lock().ok())
         .and_then(|guard| guard.clone())
     {
-        let _ = sender.send(pressed);
+        let _ = sender.send(signal);
     }
+}
+
+extern "C" fn guide_callback(pressed: bool) {
+    send(Signal::Guide(pressed));
+}
+
+/// Re-checks overlay visibility on the controller thread (no-op if it never started).
+pub fn wake() {
+    send(Signal::Wake);
 }
 
 #[derive(Default)]
@@ -95,6 +115,26 @@ impl GuideHoldDetector {
     }
 }
 
+/// GUIDE activation settings, re-read on each new GUIDE press rather than every tick.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct GuideConfig {
+    press_mode: bool,
+    hold: Duration,
+}
+
+impl GuideConfig {
+    fn from_settings(settings: &OverlaySettings) -> Self {
+        Self {
+            press_mode: settings.guide_activation_mode == GuideActivationMode::Press,
+            hold: Duration::from_millis(u64::from(settings.guide_hold_ms)),
+        }
+    }
+
+    fn load(store: &SettingsStore) -> Self {
+        Self::from_settings(&store.load())
+    }
+}
+
 #[derive(Clone, Copy, Default)]
 struct RepeatSlot {
     held: bool,
@@ -136,7 +176,7 @@ impl DirectionalRepeater {
 
 pub fn start(app: tauri::AppHandle, settings: std::sync::Arc<SettingsStore>) -> bool {
     let (sender, receiver) = mpsc::channel();
-    let slot = GUIDE_SENDER.get_or_init(|| Mutex::new(None));
+    let slot = SIGNALS.get_or_init(|| Mutex::new(None));
     *slot.lock().expect("guide sender lock poisoned") = Some(sender);
 
     let start_result = unsafe { qh_gameinput_start(guide_callback) };
@@ -151,33 +191,46 @@ pub fn start(app: tauri::AppHandle, settings: std::sync::Arc<SettingsStore>) -> 
             let mut hold = GuideHoldDetector::default();
             let mut repeater = DirectionalRepeater::default();
             let mut previous_buttons = 0;
+            let mut guide = GuideConfig::load(&settings);
 
             loop {
+                // Nothing to poll while the overlay is hidden and GUIDE is up:
+                // sleep until GameInput reports GUIDE or the overlay is shown.
+                let mut signals = Vec::new();
+                if !overlay::is_visible() && !press.pressed {
+                    repeater.reset();
+                    previous_buttons = 0;
+                    match receiver.recv() {
+                        Ok(signal) => signals.push(signal),
+                        Err(_) => return,
+                    }
+                }
+                signals.extend(receiver.try_iter());
+
                 let now = Instant::now();
-                let current_settings = settings.load();
-                let press_mode = current_settings.guide_activation_mode == GuideActivationMode::Press;
                 let mut press_requested = false;
-                while let Ok(pressed) = receiver.try_recv() {
-                    press_requested |= press.update(pressed);
+                for signal in signals {
+                    if let Signal::Guide(pressed) = signal {
+                        if pressed && !press.pressed {
+                            guide = GuideConfig::load(&settings);
+                        }
+                        press_requested |= press.update(pressed);
+                    }
                 }
 
-                if press_mode {
+                if guide.press_mode {
                     hold.set_pressed(false, now);
                     if press_requested {
                         let _ = overlay::toggle(&app);
                     }
                 } else {
                     hold.set_pressed(press.pressed, now);
-                    let threshold = Duration::from_millis(u64::from(current_settings.guide_hold_ms));
-                    if hold.tick(now, threshold) {
+                    if hold.tick(now, guide.hold) {
                         let _ = overlay::toggle(&app);
                     }
                 }
 
-                let visible = app
-                    .get_webview_window("main")
-                    .and_then(|window| window.is_visible().ok())
-                    .unwrap_or(false);
+                let visible = overlay::is_visible();
                 let buttons = if visible {
                     unsafe { qh_gameinput_poll() }
                 } else {
@@ -239,6 +292,24 @@ fn release_actions(buttons: u32) -> Vec<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn guide_config_follows_settings() {
+        let defaults = OverlaySettings::default();
+        assert_eq!(
+            GuideConfig::from_settings(&defaults),
+            GuideConfig { press_mode: false, hold: Duration::from_millis(250) }
+        );
+        let press = OverlaySettings {
+            guide_activation_mode: GuideActivationMode::Press,
+            guide_hold_ms: 600,
+            ..defaults
+        };
+        assert_eq!(
+            GuideConfig::from_settings(&press),
+            GuideConfig { press_mode: true, hold: Duration::from_millis(600) }
+        );
+    }
 
     #[test]
     fn press_fires_once_per_rising_edge() {

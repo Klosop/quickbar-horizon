@@ -29,10 +29,11 @@ Changes:
 - [ ] Remove the dead "Always use Energy Saver" path: UI row, `set_energy_saver_always_on`, the `energySaver*` snapshot fields and the capability. The Rust side always errors and ROADMAP says not to restore it; it is only visible in the browser preview. Re-baseline the performance scenarios.
 - [x] Off-main-thread commands: `lib.rs` has a `blocking()` helper (spawn_blocking). These are now async on the blocking pool: snapshot, volume/mute/mic, brightness, radios, airplane, audio output, power mode, system actions (sleep/hibernate block until resume), media control/seek. The cheap sync commands stay sync: settings load/save, OSK, Settings URIs, Game Bar registry, hide/exit. cargo 18/18.
 - [ ] Artwork out of the periodic snapshot: send `artworkKey` in `MediaState` and add a `get_media_artwork` command. The UI fetches artwork only when the key changes (base64 up to 4 MB currently ships every 1.5 s).
-- [ ] Idle controller loop:
-  - Track visibility in an `AtomicBool` set by `overlay::show/hide`. Today the loop calls `window.is_visible()`, a main-thread round-trip, every 16 ms.
-  - While hidden and GUIDE is not held, block on the GUIDE channel instead of polling.
-  - Read settings only on GUIDE events.
+- [x] Idle controller loop:
+  - `overlay.rs` keeps an `AtomicBool` (`is_visible()`) in sync in `show`/`hide`; close requests go through `overlay::hide`. The snapshot publisher and controller read the flag, so there are no main-thread `is_visible()` calls.
+  - The controller thread blocks on one `Signal { Guide(bool), Wake }` channel while hidden with GUIDE up; `show`/`hide` send `Wake`.
+  - Settings (`GuideConfig`) are re-read only on a new GUIDE press. cargo 19/19.
+  - Not runtime-tested: needs a controller and the native app; covered only by unit tests of the pure parts.
 - [x] Registry: `system.rs` now uses `RegGetValueW`/`RegSetKeyValueW`/`RegDeleteKeyValueW` on HKCU (no more `reg.exe`). Deleting an already-missing value counts as restored. A round-trip test uses a scratch key `HKCU\Software\QuickbarHorizonRegistryTest` that is deleted afterwards. cargo 18/18.
 - [ ] UX bugs found in M2 (fix + intentional re-baseline):
   - Disabled split pills and the disabled mute icon are dimmed twice (0.45 × 0.45).
