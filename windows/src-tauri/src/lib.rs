@@ -30,9 +30,23 @@ struct AppState {
     system: Arc<SystemService>,
 }
 
+/// Runs blocking Windows work (COM/WinRT round-trips, WMI, child processes) on
+/// the blocking pool. Synchronous Tauri commands run on the main thread, where
+/// a slow call would stall the window and its animations.
+async fn blocking<T, F>(work: F) -> Result<T, String>
+where
+    F: FnOnce() -> Result<T, String> + Send + 'static,
+    T: Send + 'static,
+{
+    tauri::async_runtime::spawn_blocking(work)
+        .await
+        .map_err(|error| error.to_string())?
+}
+
 #[tauri::command]
-fn get_system_snapshot(state: State<'_, AppState>) -> SystemSnapshot {
-    state.system.snapshot()
+async fn get_system_snapshot(state: State<'_, AppState>) -> Result<SystemSnapshot, String> {
+    let system = Arc::clone(&state.system);
+    blocking(move || Ok(system.snapshot())).await
 }
 
 #[tauri::command]
@@ -62,43 +76,44 @@ fn save_settings(
 }
 
 #[tauri::command]
-fn set_master_volume(value: f32) -> Result<(), String> {
-    system::set_master_volume(value)
+async fn set_master_volume(value: f32) -> Result<(), String> {
+    blocking(move || system::set_master_volume(value)).await
 }
 
 #[tauri::command]
-fn set_master_mute(muted: bool) -> Result<(), String> {
-    system::set_master_mute(muted)
+async fn set_master_mute(muted: bool) -> Result<(), String> {
+    blocking(move || system::set_master_mute(muted)).await
 }
 
 #[tauri::command]
-fn set_microphone_mute(muted: bool) -> Result<(), String> {
-    system::set_microphone_mute(muted)
+async fn set_microphone_mute(muted: bool) -> Result<(), String> {
+    blocking(move || system::set_microphone_mute(muted)).await
 }
 
 #[tauri::command]
-fn set_brightness(value: f32, state: State<'_, AppState>) -> Result<(), String> {
-    state.system.set_brightness(value)
+async fn set_brightness(value: f32, state: State<'_, AppState>) -> Result<(), String> {
+    let system = Arc::clone(&state.system);
+    blocking(move || system.set_brightness(value)).await
 }
 
 #[tauri::command]
-fn set_radio_enabled(kind: String, enabled: bool) -> Result<(), String> {
-    system::set_radio_enabled(&kind, enabled)
+async fn set_radio_enabled(kind: String, enabled: bool) -> Result<(), String> {
+    blocking(move || system::set_radio_enabled(&kind, enabled)).await
 }
 
 #[tauri::command]
-fn set_airplane_mode(enabled: bool) -> Result<(), String> {
-    system::set_airplane_mode(enabled)
+async fn set_airplane_mode(enabled: bool) -> Result<(), String> {
+    blocking(move || system::set_airplane_mode(enabled)).await
 }
 
 #[tauri::command]
-fn set_audio_output(device_id: String) -> Result<(), String> {
-    system::set_audio_output(&device_id)
+async fn set_audio_output(device_id: String) -> Result<(), String> {
+    blocking(move || system::set_audio_output(&device_id)).await
 }
 
 #[tauri::command]
-fn set_power_mode(source: String, mode: PowerMode) -> Result<(), String> {
-    power::set_power_mode(&source, mode)
+async fn set_power_mode(source: String, mode: PowerMode) -> Result<(), String> {
+    blocking(move || power::set_power_mode(&source, mode)).await
 }
 
 #[tauri::command]
@@ -173,8 +188,9 @@ async fn clear_notifications() -> Result<(), String> {
 }
 
 #[tauri::command]
-fn perform_system_action(action: String) -> Result<(), String> {
-    power::perform_system_action(&action)
+async fn perform_system_action(action: String) -> Result<(), String> {
+    // Sleep/hibernate return only after the machine resumes.
+    blocking(move || power::perform_system_action(&action)).await
 }
 
 #[tauri::command]
@@ -183,13 +199,13 @@ fn open_onscreen_keyboard() -> Result<(), String> {
 }
 
 #[tauri::command]
-fn control_media(action: String) -> Result<(), String> {
-    system::control_media(&action)
+async fn control_media(action: String) -> Result<(), String> {
+    blocking(move || system::control_media(&action)).await
 }
 
 #[tauri::command]
-fn seek_media(position_seconds: f64) -> Result<(), String> {
-    system::seek_media(position_seconds)
+async fn seek_media(position_seconds: f64) -> Result<(), String> {
+    blocking(move || system::seek_media(position_seconds)).await
 }
 
 #[tauri::command]

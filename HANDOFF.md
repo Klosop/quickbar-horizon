@@ -27,7 +27,7 @@ Changes:
 
 - [ ] Settings ranges: `SettingsTab` sliders use `SETTING_RANGES` (dim 0–80, opacity 30–100, hold 50–1000) and the `LEGACY_SLIDER_RANGES` shim is removed. Intentional re-baseline of the settings scenarios.
 - [ ] Remove the dead "Always use Energy Saver" path: UI row, `set_energy_saver_always_on`, the `energySaver*` snapshot fields and the capability. The Rust side always errors and ROADMAP says not to restore it; it is only visible in the browser preview. Re-baseline the performance scenarios.
-- [ ] Off-main-thread commands: Tauri sync commands run on the main thread. Make the blocking ones `async` + `spawn_blocking`: `get_system_snapshot`, `set_radio_enabled`, `set_airplane_mode`, `control_media`, `seek_media`, `set_power_mode`, `set_audio_output`, `set_master_volume`/mute, `perform_system_action`, `configure_game_bar`.
+- [x] Off-main-thread commands: `lib.rs` has a `blocking()` helper (spawn_blocking). These are now async on the blocking pool: snapshot, volume/mute/mic, brightness, radios, airplane, audio output, power mode, system actions (sleep/hibernate block until resume), media control/seek. The cheap sync commands stay sync: settings load/save, OSK, Settings URIs, Game Bar registry, hide/exit. cargo 18/18.
 - [ ] Artwork out of the periodic snapshot: send `artworkKey` in `MediaState` and add a `get_media_artwork` command. The UI fetches artwork only when the key changes (base64 up to 4 MB currently ships every 1.5 s).
 - [ ] Idle controller loop:
   - Track visibility in an `AtomicBool` set by `overlay::show/hide`. Today the loop calls `window.is_visible()`, a main-thread round-trip, every 16 ms.
