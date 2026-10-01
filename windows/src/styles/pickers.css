@@ -1,0 +1,190 @@
+/* Inline pickers: audio output list and the Wi-Fi / Bluetooth device lists. */
+
+.audio-output-picker {
+  margin-top: 2px;
+}
+
+.audio-output-trigger {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.audio-output-trigger .sd-list-left,
+.audio-output-trigger .sd-list-left > span:last-child {
+  min-width: 0;
+}
+
+.audio-output-trigger .sd-list-title,
+.audio-output-trigger .sd-list-subtitle {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.audio-picker-chevron {
+  flex: 0 0 auto;
+  transition: transform var(--qh-dur-chevron) ease;
+}
+
+.picker-chevron {
+  transition: transform var(--qh-dur-chevron) ease;
+}
+
+.audio-picker-chevron.open,
+.picker-chevron.open {
+  transform: rotate(90deg);
+}
+
+.audio-output-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--qh-picker-list-gap);
+  margin-top: 4px;
+}
+
+.audio-output-option {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) var(--qh-active-dot);
+  gap: var(--qh-option-gap);
+  min-height: var(--qh-option-min-height);
+  align-items: center;
+  padding: var(--qh-option-padding-y) var(--qh-option-padding-x);
+  border: var(--qh-border) solid transparent;
+  border-radius: var(--qh-radius);
+  background: var(--sd-option);
+  color: var(--sd-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.audio-output-option span:nth-child(2) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.audio-output-option:hover {
+  border-color: var(--sd-focus-ring);
+  background: var(--sd-bg-item-hover);
+}
+
+.audio-output-option.selected {
+  background: color-mix(in srgb, var(--sd-bg-active) var(--qh-mix-selected), var(--sd-bg-item));
+}
+
+.connectivity-picker {
+  margin-top: var(--qh-picker-margin-top);
+  border-top: 1px solid var(--sd-divider);
+  padding-top: var(--qh-picker-padding-top);
+}
+
+.picker-header,
+.section-toolbar {
+  min-height: var(--qh-picker-header-min-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: var(--qh-picker-header-gap);
+  color: var(--sd-text-secondary);
+  font-size: var(--qh-text-toolbar-size);
+  font-weight: var(--qh-text-toolbar-weight);
+}
+
+.picker-header > span:first-child,
+.notification-access {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.picker-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.picker-actions button {
+  width: var(--qh-picker-action);
+  height: var(--qh-picker-action);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--qh-radius-small);
+  color: var(--sd-text-secondary);
+}
+
+.picker-actions button:hover {
+  background: var(--sd-bg-item-hover);
+  color: var(--sd-text-strong);
+}
+
+.connectivity-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--qh-picker-list-gap);
+  max-height: var(--qh-picker-list-max-height);
+  overflow-y: auto;
+}
+
+.connectivity-device {
+  display: grid;
+  grid-template-columns: var(--qh-device-icon-column) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--qh-device-gap);
+  min-height: var(--qh-device-min-height);
+  padding: var(--qh-device-padding-y) var(--qh-device-padding-x);
+  border: var(--qh-border) solid transparent;
+  border-radius: var(--qh-radius);
+  background: var(--sd-bg-item);
+  color: var(--sd-text-primary);
+  text-align: left;
+}
+
+.connectivity-device:hover {
+  border-color: var(--sd-focus-ring);
+  background: var(--sd-bg-item-hover);
+}
+
+.connectivity-device.selected {
+  background: color-mix(in srgb, var(--sd-bg-active) var(--qh-mix-device-selected), var(--sd-bg-item));
+}
+
+.connectivity-device-icon {
+  display: flex;
+  color: var(--sd-text-secondary);
+}
+
+.connectivity-device-copy {
+  min-width: 0;
+}
+
+.connectivity-device-copy strong,
+.connectivity-device-copy small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.connectivity-device-copy strong {
+  font-size: var(--qh-text-row-title-size);
+}
+
+.connectivity-device-copy small,
+.signal-value {
+  color: var(--sd-text-secondary);
+  font-size: var(--qh-text-row-detail-size);
+}
+
+.signal-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.picker-empty {
+  padding: 18px 12px;
+  color: var(--sd-text-secondary);
+  font-size: var(--qh-text-list-subtitle-size);
+  text-align: center;
+}

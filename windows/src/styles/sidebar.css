@@ -1,0 +1,122 @@
+/* Category rail. Tab heights and the placement metrics come from the height tier. */
+
+.qam-sidebar {
+  --qam-category-height: var(--qh-category-height-grouped);
+  --qam-category-half: var(--qh-category-half-grouped);
+  --qam-footer-space: var(--qh-footer-space-grouped);
+  position: relative;
+  width: var(--qh-sidebar-width);
+  background: var(--sd-bg-sidebar);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--qh-sidebar-padding-y) 0;
+  z-index: 2;
+}
+
+.qam-sidebar.system-tab-above-settings,
+.qam-sidebar.system-tab-below-settings {
+  --qam-category-height: var(--qh-category-height-separate);
+  --qam-category-half: var(--qh-category-half-separate);
+  --qam-footer-space: var(--qh-footer-space-separate);
+}
+
+.qam-category-tabs {
+  position: absolute;
+  top: var(--qh-sidebar-padding-y);
+  left: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  transition: top var(--qh-dur-sidebar-placement) var(--qh-ease-standard);
+}
+
+.qam-sidebar.tabs-lower .qam-category-tabs {
+  top: clamp(
+    var(--qh-sidebar-padding-y),
+    calc(var(--qh-sidebar-mid-top-anchor) - var(--qam-category-half)),
+    calc(100% - var(--qam-footer-space) - var(--qam-category-height))
+  );
+}
+
+.qam-sidebar.tabs-middle .qam-category-tabs {
+  top: clamp(
+    var(--qh-sidebar-padding-y),
+    calc(var(--qh-sidebar-middle-anchor) - var(--qam-category-half)),
+    calc(100% - var(--qam-footer-space) - var(--qam-category-height))
+  );
+}
+
+.qam-sidebar.tabs-bottom .qam-category-tabs {
+  top: max(
+    var(--qh-sidebar-padding-y),
+    calc(100% - var(--qam-footer-space) - var(--qam-category-height))
+  );
+}
+
+.qam-sidebar-footer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.qam-tab {
+  width: 100%;
+  height: var(--qh-tab-height);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 0;
+  color: var(--sd-text-secondary);
+  transition:
+    background-color var(--qh-dur-tab-highlight) var(--qh-ease-standard),
+    color var(--qh-dur-tab-highlight) var(--qh-ease-standard);
+  cursor: pointer;
+  border: none;
+}
+
+.qam-tab.active {
+  background: var(--sd-bg-active);
+  color: var(--sd-text-strong);
+}
+
+.qam-tab:hover:not(.active) {
+  background: var(--sd-bg-item);
+  color: var(--sd-text-strong);
+}
+
+.sidebar-divider {
+  width: var(--qh-sidebar-divider-width);
+  height: var(--qh-sidebar-divider-height);
+  background: var(--sd-divider);
+  margin: var(--qh-sidebar-divider-margin) 0;
+}
+
+.settings-tab,
+.footer-tab {
+  height: var(--qh-footer-tab-height);
+  flex: 0 0 var(--qh-footer-tab-height);
+}
+
+/* Moving the System Power tab animates both footer tabs with a view transition. */
+.system-power-tab {
+  view-transition-name: system-power-tab;
+}
+
+.settings-tab {
+  view-transition-name: settings-tab;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(system-power-tab),
+::view-transition-group(settings-tab) {
+  animation-duration: var(--qh-dur-sidebar-placement);
+  animation-timing-function: var(--qh-ease-standard);
+}

@@ -1,0 +1,134 @@
+/* Window shell: full-display transparent window, dim backdrop and the sliding panel. */
+
+.app-wrapper,
+.app-container {
+  width: 100vw;
+  height: 100vh;
+}
+
+.app-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  overflow: hidden;
+}
+
+.overlay-menu {
+  --closed-translate: calc(100% + var(--qh-panel-closed-overshoot));
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: var(--qh-panel-width);
+  max-width: var(--qh-panel-max-fraction);
+  background: var(--sd-bg-content);
+  display: flex;
+  box-shadow: calc(var(--qh-panel-shadow-x) * -1) 0 var(--qh-panel-shadow-blur) var(--sd-panel-shadow);
+  color: var(--sd-text-primary);
+  transform: translateX(var(--closed-translate));
+  transition-property: transform;
+  transition-duration: 0ms;
+  will-change: transform;
+}
+
+.overlay-menu.right {
+  --closed-translate: calc(100% + var(--qh-panel-closed-overshoot));
+  left: calc(100% - min(var(--qh-panel-width), var(--qh-panel-max-fraction)));
+  flex-direction: row;
+}
+
+.overlay-menu.left {
+  --closed-translate: calc(-100% - var(--qh-panel-closed-overshoot));
+  right: auto;
+  left: 0;
+  flex-direction: row-reverse;
+  box-shadow: var(--qh-panel-shadow-x) 0 var(--qh-panel-shadow-blur) var(--sd-panel-shadow);
+}
+
+/* The native window is hidden only after the closing transform finishes
+   (transitionend drives the motion state machine). */
+.overlay-menu[data-motion='opening'] {
+  transform: translateX(0);
+  transition-duration: var(--qh-dur-open);
+  transition-timing-function: var(--qh-ease-standard);
+}
+
+.overlay-menu[data-motion='open'] {
+  transform: translateX(0);
+}
+
+.overlay-menu[data-motion='closing'] {
+  transform: translateX(var(--closed-translate));
+  transition-duration: var(--qh-dur-close);
+  transition-timing-function: var(--qh-ease-exit);
+  pointer-events: none;
+}
+
+.overlay-menu[data-motion='closed'] {
+  transform: translateX(var(--closed-translate));
+  pointer-events: none;
+}
+
+.desktop-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+  transition-property: opacity;
+  transition-duration: 0ms;
+  will-change: opacity;
+  z-index: 0;
+}
+
+.desktop-backdrop.dimmed {
+  background: rgba(0, 0, 0, var(--dim-opacity, 0.3));
+}
+
+.desktop-backdrop[data-motion='opening'] {
+  opacity: 1;
+  pointer-events: auto;
+  transition-duration: var(--qh-dur-open);
+  transition-timing-function: var(--qh-ease-standard);
+}
+
+.desktop-backdrop[data-motion='open'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.desktop-backdrop[data-motion='closing'] {
+  opacity: 0;
+  transition-duration: var(--qh-dur-close);
+  transition-timing-function: var(--qh-ease-exit);
+}
+
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--qh-tab-content-offset));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes confirm-hold {
+  to {
+    transform: scaleX(1);
+  }
+}

@@ -1,0 +1,14 @@
+/* Imported last so these win over the transitions declared in earlier files. */
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay-menu[data-motion],
+  .desktop-backdrop[data-motion],
+  .qam-category-tabs {
+    transition-duration: 1ms;
+  }
+
+  ::view-transition-group(system-power-tab),
+  ::view-transition-group(settings-tab) {
+    animation-duration: 1ms;
+  }
+}

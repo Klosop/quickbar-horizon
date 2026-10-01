@@ -1,0 +1,139 @@
+/* Performance tab: power modes per source, battery summary, telemetry meters. */
+
+.power-preference-list,
+.telemetry-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--qh-stack-gap);
+}
+
+.power-source-block {
+  padding: var(--qh-power-block-padding-top) var(--qh-power-block-padding-x) var(--qh-power-block-padding-bottom);
+  border-left: var(--qh-power-block-accent) solid transparent;
+  background: var(--sd-bg-item);
+}
+
+.power-source-block.active-source {
+  border-left-color: var(--sd-bg-active);
+}
+
+.power-source-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--qh-power-heading-gap);
+  color: var(--sd-text-secondary);
+  font-size: var(--qh-text-source-label-size);
+  font-weight: var(--qh-text-source-label-weight);
+}
+
+.power-source-heading > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.power-source-heading small {
+  color: var(--sd-bg-active);
+}
+
+.power-mode-segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--qh-segment-gap);
+}
+
+.power-mode-segmented button {
+  min-height: var(--qh-segment-min-height);
+  padding: var(--qh-segment-padding);
+  border: 1px solid transparent;
+  border-radius: var(--qh-radius-small);
+  background: var(--sd-segment);
+  color: var(--sd-text-secondary);
+  font-size: var(--qh-text-segment-size);
+  font-weight: var(--qh-text-segment-weight);
+}
+
+.power-mode-segmented button:hover {
+  border-color: var(--sd-focus-ring);
+  color: var(--sd-text-strong);
+}
+
+.power-mode-segmented button.active {
+  background: var(--sd-bg-active);
+  color: var(--sd-text-strong);
+}
+
+.battery-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--qh-stack-gap);
+}
+
+.battery-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--qh-summary-gap);
+  padding: var(--qh-summary-padding-y) var(--qh-summary-padding-x);
+  background: var(--sd-bg-item);
+}
+
+.battery-summary-icon {
+  display: flex;
+  color: var(--sd-battery);
+}
+
+.battery-summary strong,
+.battery-summary small {
+  display: block;
+}
+
+.battery-summary strong {
+  font-size: var(--qh-text-metric-size);
+}
+
+.battery-summary small {
+  margin-top: 2px;
+  color: var(--sd-text-secondary);
+  font-size: var(--qh-text-detail-size);
+}
+
+.battery-saver-row {
+  cursor: default;
+  margin-bottom: 0;
+}
+
+.battery-saver-row .sd-list-left {
+  min-width: 0;
+}
+
+.telemetry-row {
+  padding: var(--qh-meter-padding-y) var(--qh-meter-padding-x);
+  background: var(--sd-bg-item);
+  border-radius: var(--qh-radius);
+}
+
+.telemetry-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--qh-meter-label-gap);
+  font-size: var(--qh-text-meter-size);
+}
+
+.telemetry-label span {
+  color: var(--sd-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.telemetry-track {
+  height: var(--qh-meter-track);
+  overflow: hidden;
+  border-radius: calc(var(--qh-meter-track) / 2);
+  background: var(--sd-track);
+}
+
+.telemetry-track span {
+  display: block;
+  height: 100%;
+  background: var(--sd-bg-active);
+}

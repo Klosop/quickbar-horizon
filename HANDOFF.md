@@ -4,17 +4,19 @@ Read this first if you are an AI agent or a new session continuing this project.
 
 ## 1. Status
 
-- **Last updated:** 2026-10-01 ~04:10 (+08:00), M1 committed.
-- **Commits:** `98ccc9d` M0 scaffold · `f765ec5`/`fbd07c5` handoff docs · `b48bc69` **M1** (Windows port + preview harness + deterministic capture + 50-shot baseline). Working tree clean after this.
-- **Next:** M2 — Windows refactor with zero visual change (steps in §6b). `cargo test` has not been run in the new location yet; do that at the start of M3 (or earlier if convenient).
+- **Last updated:** 2026-10-01 ~13:20 (+08:00), M2 in progress.
+- **Commits:** `98ccc9d` M0 · `b48bc69` M1 · `8001961` M2 prep (71-scenario reference set with DOM snapshots, from unchanged M1 app code). Docs commits in between.
+- **Verified baselines:** `npm run capture:compare` gives 71/71 pixels + DOM identical, deterministic over 2 runs. `cargo test` passes 15/15 (first run, 2m26s cold build). vitest has 1 pre-existing failure.
+- **In progress:** M2 refactor (steps in §1b). After every step run `npm run capture:compare` in `windows/`; it must stay 71/71.
 
-## 1b. Next up — M2 steps (not started)
+## 1b. M2 steps
 
-- [ ] Split `windows/src/App.tsx` into `components/` (Switch, SliderRow, SettingToggle, Pill/SplitPill, Segmented, BatteryLevelIcon, TelemetryMeter, pickers, ActionTile/HoldTile, NotificationItem, dialogs), `tabs/` (one file per tab), and `hooks/` (overlay motion, controller, focus memory, system state, settings persistence, brightness/volume/seek queues).
-- [ ] Replace `lucide-react` imports with `src/generated/icons.tsx` (same DOM) and drop the dependency. Import `src/generated/tokens.css` and replace hard-coded CSS values with `var(--sd-*)`/`var(--qh-*)` (values are identical by construction).
-- [ ] Move settings to the generated `contract.ts` (v6 names; the preview harness's v5 translation map goes away; Rust `types.rs`/`settings.rs` use `generated/contract.rs` via `mod generated;` in `lib.rs`). Migrate stored v5 files automatically (legacy enum values are already parsed).
-- [ ] Gate: `npm run build`, `npm test` (the stale test may be fixed here), `npm run check:generated`, and `npm run capture:compare` must report **All 50 screenshots match**. Any pixel diff = regression; fix the code, not the baseline.
-- [ ] Update this file, commit `M2: ...`.
+- [x] Prep: capture.mjs records normalized DOM outlines (`*.dom.txt`) and supports `hover`/`press`/`key` actions; `--dom-map from:to,...` declares intentional DOM renames in compare mode. Scenarios: states, interactions (optimistic update + error toast, Escape close, reset), short placements; the `short` viewport is now 1280×540 so the dense tier (≤500) stays out of M2.
+- [x] Icons: `App.tsx` imports from `./generated/icons` (lucide-identical DOM incl. class names); `lucide-react` dependency removed. Verified 71/71.
+- [x] CSS: `src/styles/*.css` (index.css imports in cascade order: tokens → base → shell → sidebar → content → controls → pickers → performance → media → system → notifications → settings → overlays → accessibility). Design values come from `var(--sd-*)`/`var(--qh-*)`; one-off spacing stays literal on purpose (no borrowing other components' tokens). Dead rules removed, including `::-webkit-scrollbar` (Chromium ignores it once `scrollbar-color` is set). The tier media query is replaced by tier vars. Old `App.css`/`index.css` deleted. Verified 71/71; a probe confirmed `::view-transition-group` durations resolve from tokens (180ms).
+- [ ] TS split: `components/`, `tabs/`, `hooks/`; App.tsx = composition. Stable callbacks via refs so the init effect runs once. This fixes the reference bug where changing System Power Tab position re-ran init and could reload/revert settings.
+- [ ] Settings v6 contract: TS uses `generated/contract.ts` (`sanitizeSettings`, `SETTING_OPTIONS`, `tabOrder`, `TAB_TITLES`); Rust uses `generated/contract.rs` (`mod generated;`), settings.rs migrates <v6 files on load. CSS classes `tabs-lower`/`tabs-current` → `tabs-mid-top`/`tabs-top`; compare with `--dom-map tabs-lower:tabs-mid-top,tabs-current:tabs-top`.
+- [ ] Fix the stale vitest; gate = `npm run build`, `npm test`, `cargo test`, `npm run check:generated`, `capture:compare` 71/71; update this file; commit `M2: ...`.
 
 ## 2. Goal and user decisions (binding)
 

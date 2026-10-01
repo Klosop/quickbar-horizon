@@ -1,0 +1,52 @@
+/* Window-level overlays: onboarding dialog and error toast. */
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sd-modal-scrim);
+}
+
+.onboarding-dialog {
+  width: min(var(--qh-dialog-width), calc(100vw - 48px));
+  padding: var(--qh-dialog-padding);
+  border: 1px solid var(--sd-dialog-border);
+  border-radius: var(--qh-radius-dialog);
+  background: var(--sd-bg-content);
+  color: var(--sd-text-primary);
+  box-shadow: 0 20px 70px var(--sd-dialog-shadow);
+}
+
+.onboarding-dialog h2 {
+  margin: 14px 0 10px;
+  font-size: var(--qh-text-dialog-title-size);
+}
+
+.onboarding-dialog p {
+  margin-bottom: 22px;
+  color: var(--sd-text-secondary);
+  font-size: var(--qh-text-dialog-body-size);
+  line-height: var(--qh-text-dialog-body-line-height);
+}
+
+.dialog-actions {
+  display: flex;
+  gap: var(--qh-actions-gap);
+}
+
+.error-toast {
+  position: absolute;
+  right: var(--qh-toast-inset);
+  bottom: var(--qh-toast-inset);
+  z-index: 30;
+  max-width: var(--qh-toast-max-width);
+  padding: var(--qh-toast-padding-y) var(--qh-toast-padding-x);
+  border: 1px solid var(--sd-danger-toast-border);
+  border-radius: var(--qh-radius);
+  background: var(--sd-danger-surface);
+  color: var(--sd-danger-text-soft);
+  text-align: left;
+}

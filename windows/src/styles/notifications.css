@@ -1,0 +1,112 @@
+/* Notifications tab: feed items and the access/permission panel. */
+
+.notifications-section {
+  margin-bottom: 0;
+}
+
+.notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--qh-notification-gap);
+}
+
+.notification-item {
+  position: relative;
+  padding: var(--qh-notification-padding-y) var(--qh-notification-padding-right) var(--qh-notification-padding-y)
+    var(--qh-notification-padding-left);
+  border: var(--qh-border) solid transparent;
+  border-left: var(--qh-notification-accent) solid var(--sd-bg-active);
+  background: var(--sd-bg-item);
+  cursor: pointer;
+  transition:
+    background-color var(--qh-dur-notification) ease,
+    border-color var(--qh-dur-notification) ease;
+}
+
+.notification-item:hover,
+.notification-item:focus-visible {
+  border-color: var(--sd-focus-ring);
+  border-left-color: var(--sd-bg-active);
+  background: var(--sd-bg-item-hover);
+  outline: none;
+}
+
+.notification-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  color: var(--sd-text-secondary);
+  font-size: var(--qh-text-caption-size);
+}
+
+.notification-heading span,
+.notification-heading time {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.notification-item > strong {
+  display: block;
+  font-size: var(--qh-text-row-title-size);
+  overflow-wrap: anywhere;
+}
+
+.notification-item p {
+  margin: 5px 0 0;
+  color: var(--sd-text-secondary);
+  font-size: var(--qh-text-body-size);
+  line-height: var(--qh-text-body-line-height);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.notification-dismiss {
+  position: absolute;
+  top: var(--qh-notification-dismiss-inset);
+  right: var(--qh-notification-dismiss-inset);
+  width: var(--qh-notification-dismiss);
+  height: var(--qh-notification-dismiss);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--qh-radius-small);
+  color: var(--sd-text-secondary);
+}
+
+.notification-dismiss:hover {
+  background: var(--sd-bg-item-hover);
+  color: var(--sd-text-strong);
+}
+
+.notification-permission {
+  min-height: var(--qh-permission-min-height);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--sd-text-secondary);
+  text-align: center;
+}
+
+.notification-permission strong {
+  color: var(--sd-text-primary);
+}
+
+.notification-permission > span {
+  max-width: var(--qh-permission-text-width);
+  font-size: var(--qh-text-permission-size);
+  line-height: var(--qh-text-permission-line-height);
+}
+
+.notification-permission .primary-action,
+.notification-permission .secondary-action {
+  flex: 0 0 auto;
+  margin-top: 6px;
+}
+
+.notification-empty {
+  min-height: 120px;
+}

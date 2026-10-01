@@ -1,0 +1,79 @@
+/* Scrolling content column: header row and section rhythm. */
+
+.qam-content {
+  flex: 1;
+  padding: var(--qh-content-padding-y) var(--qh-content-padding-x);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  /* The standard properties take precedence over ::-webkit-scrollbar in Chromium. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--sd-scroll-thumb) transparent;
+  scrollbar-gutter: stable;
+}
+
+.qam-header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--qh-header-gap);
+}
+
+.qam-header {
+  font-size: var(--qh-text-header-size);
+  font-weight: var(--qh-text-header-weight);
+  text-transform: uppercase;
+  letter-spacing: var(--qh-letter-spacing-caps);
+  color: var(--sd-text-strong);
+}
+
+.qam-battery {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--qh-text-status-size);
+  font-weight: var(--qh-text-status-weight);
+  color: var(--sd-text-secondary);
+}
+
+/* Lucide battery outline with a fill bar sized to the charge level. */
+.battery-level-icon {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--sd-battery);
+}
+
+.battery-level-icon > svg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: var(--sd-battery);
+}
+
+.battery-level-fill {
+  position: absolute;
+  top: 33.333%;
+  left: 16.667%;
+  width: var(--battery-fill-width);
+  height: 33.333%;
+  border-radius: 1px;
+  background: var(--sd-battery-fill);
+  transition: width var(--qh-dur-battery-fill) var(--qh-ease-standard);
+}
+
+.qam-section {
+  margin-bottom: var(--qh-section-gap);
+  animation: tabFadeIn var(--qh-dur-tab-content) var(--qh-ease-standard) forwards;
+}
+
+.qam-section-title {
+  font-size: var(--qh-text-section-title-size);
+  text-transform: uppercase;
+  color: var(--sd-text-secondary);
+  font-weight: var(--qh-text-section-title-weight);
+  letter-spacing: var(--qh-letter-spacing-caps);
+  margin-bottom: var(--qh-section-title-gap);
+}

@@ -1,0 +1,86 @@
+/* System Power tab: action tiles and hold-to-confirm tiles. */
+
+.system-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--qh-action-grid-gap);
+}
+
+.system-action {
+  position: relative;
+  min-width: 0;
+  min-height: var(--qh-action-tile-min-height);
+  display: flex;
+  align-items: center;
+  gap: var(--qh-action-tile-gap);
+  overflow: hidden;
+  padding: var(--qh-action-tile-padding);
+  border: var(--qh-border) solid transparent;
+  border-radius: var(--qh-radius);
+  background: var(--sd-bg-item);
+  color: var(--sd-text-primary);
+  text-align: left;
+}
+
+.system-action:hover {
+  border-color: var(--sd-focus-ring);
+  background: var(--sd-bg-item-hover);
+}
+
+.system-action > svg {
+  flex: 0 0 auto;
+  color: var(--sd-text-secondary);
+}
+
+.system-action span {
+  min-width: 0;
+}
+
+.system-action strong,
+.system-action small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.system-action strong {
+  font-size: var(--qh-text-row-title-size);
+}
+
+.system-action small {
+  margin-top: 4px;
+  color: var(--sd-text-secondary);
+  font-size: var(--qh-text-caption-size);
+  line-height: 1.25;
+}
+
+.system-action.destructive {
+  border-color: var(--sd-danger-border);
+}
+
+.system-action.destructive:hover,
+.system-action.destructive:focus-visible {
+  border-color: var(--sd-danger);
+  outline: none;
+  background: var(--sd-bg-item-hover);
+}
+
+.system-action.destructive::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--qh-hold-bar);
+  background: var(--sd-danger);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.system-action.destructive.confirming {
+  background: var(--sd-danger-confirm);
+  color: var(--sd-danger-text-soft);
+}
+
+.system-action.destructive.confirming::after {
+  animation: confirm-hold var(--qh-hold-confirm) linear forwards;
+}

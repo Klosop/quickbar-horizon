@@ -35,7 +35,7 @@ import {
   VolumeX,
   Wifi,
   X,
-} from 'lucide-react'
+} from './generated/icons'
 import {
   type CSSProperties,
   type ReactNode,
@@ -45,7 +45,6 @@ import {
   useRef,
   useState,
 } from 'react'
-import './App.css'
 import { cycleTab, getFocusableElements, moveFocus } from './navigation'
 import { previewTab } from './preview'
 import {

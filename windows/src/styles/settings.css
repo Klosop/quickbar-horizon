@@ -1,0 +1,68 @@
+/* Overlay Settings tab. Comes after controls.css: .setting-block overrides the
+   .sd-list-item cursor and .disabled cursor at equal specificity. */
+
+.setting-block {
+  display: block;
+  cursor: default;
+}
+
+.setting-heading {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.setting-block .sd-slider-container {
+  margin: 14px 0 0;
+}
+
+.guide-hold-setting.disabled .setting-heading {
+  opacity: 0.45;
+}
+
+.category-tabs-setting {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.category-tabs-setting .segmented {
+  width: 100%;
+}
+
+.category-tabs-setting .segmented button {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 6px;
+}
+
+.system-tab-position-setting button {
+  min-height: 42px;
+  line-height: 1.15;
+  white-space: normal;
+}
+
+.color-swatches {
+  display: flex;
+  gap: var(--qh-swatch-gap);
+  margin-top: 14px;
+}
+
+.color-swatches button {
+  width: var(--qh-swatch);
+  height: var(--qh-swatch);
+  border: var(--qh-border) solid transparent;
+  border-radius: 50%;
+}
+
+.color-swatches button.selected {
+  border-color: var(--sd-text-strong);
+  transform: scale(1.08);
+}
+
+.settings-actions {
+  display: flex;
+  gap: var(--qh-actions-gap);
+}

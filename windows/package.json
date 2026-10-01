@@ -18,7 +18,6 @@
     "@tauri-apps/api": "2.11.1",
     "@tauri-apps/plugin-autostart": "2.5.1",
     "@tauri-apps/plugin-global-shortcut": "2.3.2",
-    "lucide-react": "1.21.0",
     "react": "19.2.7",
     "react-dom": "19.2.7"
   },

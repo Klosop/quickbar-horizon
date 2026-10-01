@@ -1,0 +1,16 @@
+/* Import order is cascade order: later files may override earlier ones at
+   equal specificity (e.g. settings.css after controls.css). Keep it. */
+@import '../generated/tokens.css';
+@import './base.css';
+@import './shell.css';
+@import './sidebar.css';
+@import './content.css';
+@import './controls.css';
+@import './pickers.css';
+@import './performance.css';
+@import './media.css';
+@import './system.css';
+@import './notifications.css';
+@import './settings.css';
+@import './overlays.css';
+@import './accessibility.css';
