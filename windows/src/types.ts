@@ -25,7 +25,6 @@ export interface Capabilities {
   wifi: boolean
   bluetooth: boolean
   battery: boolean
-  energySaver: boolean
   powerModes: boolean
   wifiNetworks: boolean
   bluetoothDevices: boolean
@@ -114,8 +113,6 @@ export interface SystemSnapshot {
   powerSource: PowerSource
   batteryPercent: number | null
   batteryCharging: boolean
-  energySaverEnabled: boolean
-  energySaverAlwaysOn: boolean
   batteryRemainingSeconds: number | null
   controllerConnected: boolean
   audioOutputId: string | null
@@ -144,7 +141,6 @@ export const EMPTY_SNAPSHOT: SystemSnapshot = {
     wifi: true,
     bluetooth: true,
     battery: true,
-    energySaver: true,
     powerModes: true,
     wifiNetworks: true,
     bluetoothDevices: true,
@@ -167,8 +163,6 @@ export const EMPTY_SNAPSHOT: SystemSnapshot = {
   powerSource: 'ac',
   batteryPercent: 82,
   batteryCharging: true,
-  energySaverEnabled: false,
-  energySaverAlwaysOn: false,
   batteryRemainingSeconds: 7_200,
   controllerConnected: false,
   audioOutputId: 'preview-speakers',

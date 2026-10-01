@@ -106,18 +106,6 @@
                   #text "82%"
                 <small>
                   #text "Charging"
-            <div class="battery-saver-row sd-list-item">
-              <span class="sd-list-left">
-                <svg aria-hidden="true" class="lucide lucide-leaf" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z">
-                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12">
-                <span>
-                  <span class="sd-list-title">
-                    #text "Always use Energy Saver"
-                  <span class="sd-list-subtitle">
-                    #text "Use Energy Saver on battery and while plugged in"
-              <button aria-label="Always use Energy Saver" aria-pressed="false" class="switch" data-focusable="true" type="button">
-                <span class="switch-knob">
         <section class="qam-section">
           <h2 class="qam-section-title">
             #text "Live Telemetry"

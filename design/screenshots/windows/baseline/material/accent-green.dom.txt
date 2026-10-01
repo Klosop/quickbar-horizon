@@ -67,14 +67,14 @@
                 <rect height="14" rx="2" width="20" x="2" y="3">
                 <line x1="8" x2="16" y1="21" y2="21">
                 <line x1="12" x2="12" y1="17" y2="21">
-            <input :value="30" aria-label="Background dim amount" class="sd-slider" data-controller-step="5" data-focusable="true" max="100" min="0" step="5" style="background: linear-gradient(to right, var(--sd-bg-active) 30%, #3f444c 30%)" type="range" value="30">
+            <input :value="30" aria-label="Background dim amount" class="sd-slider" data-controller-step="5" data-focusable="true" max="80" min="0" step="5" style="background: linear-gradient(to right, var(--sd-bg-active) 37.5%, #3f444c 37.5%)" type="range" value="30">
             <span class="slider-value">
               #text "30"
           <div class="sd-slider-container">
             <span class="sd-slider-icon" title="Menu opacity">
               <svg aria-hidden="true" class="lucide lucide-activity" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg">
                 <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2">
-            <input :value="100" aria-label="Menu opacity" class="sd-slider" data-controller-step="5" data-focusable="true" max="100" min="20" step="5" style="background: linear-gradient(to right, var(--sd-bg-active) 100%, #3f444c 100%)" type="range" value="100">
+            <input :value="100" aria-label="Menu opacity" class="sd-slider" data-controller-step="5" data-focusable="true" max="100" min="30" step="5" style="background: linear-gradient(to right, var(--sd-bg-active) 100%, #3f444c 100%)" type="range" value="100">
             <span class="slider-value">
               #text "100"
           <div class="sd-list-item">

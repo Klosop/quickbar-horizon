@@ -92,6 +92,12 @@
   cursor: default;
 }
 
+/* Beats base.css `input[type='range']:focus { outline: none }` (same specificity, later). */
+input.media-seek:focus-visible {
+  outline: var(--qh-border) solid var(--sd-focus-ring);
+  outline-offset: 4px;
+}
+
 .media-status {
   margin: -6px 0 14px;
   color: var(--sd-text-secondary);

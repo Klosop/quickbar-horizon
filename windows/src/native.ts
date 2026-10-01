@@ -80,9 +80,6 @@ export const setAudioOutput = (deviceId: string) =>
 export const setPowerMode = (source: Exclude<PowerSource, 'unknown'>, mode: PowerMode) =>
   command<void>('set_power_mode', { source, mode })
 
-export const setEnergySaverAlwaysOn = (enabled: boolean) =>
-  command<void>('set_energy_saver_always_on', { enabled })
-
 export const getWifiNetworks = (scan = false) =>
   isTauri() ? command<WifiNetwork[]>('get_wifi_networks', { scan }) : Promise.resolve(previewWifiNetworks())
 

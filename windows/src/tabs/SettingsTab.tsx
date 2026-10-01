@@ -2,17 +2,10 @@ import { SegmentedSetting } from '../components/SegmentedSetting'
 import { SettingToggle } from '../components/SettingToggle'
 import { SliderRow } from '../components/SliderRow'
 import { cx } from '../cx'
-import { ACCENT_COLOR_PRESETS, SETTING_COPY, SETTING_OPTIONS } from '../generated/contract'
+import { ACCENT_COLOR_PRESETS, SETTING_COPY, SETTING_OPTIONS, SETTING_RANGES } from '../generated/contract'
 import { Activity, Gamepad2, Monitor, Power, RotateCcw } from '../generated/icons'
 import type { OverlaySettingsApi } from '../hooks/useOverlaySettings'
 import { exitApplication } from '../native'
-
-// Slider ranges as shipped by the reference build. M3 switches these to the
-// contract ranges (SETTING_RANGES) together with an intentional re-baseline.
-const LEGACY_SLIDER_RANGES = {
-  dimAmount: { min: 0, max: 100 },
-  menuOpacity: { min: 20, max: 100 },
-} as const
 
 export function SettingsTab({ settings }: { settings: OverlaySettingsApi }) {
   const { value, update } = settings
@@ -30,16 +23,14 @@ export function SettingsTab({ settings }: { settings: OverlaySettingsApi }) {
         icon={<Monitor size={20} />}
         label={SETTING_COPY.dimAmount.label}
         value={value.dimAmount}
-        {...LEGACY_SLIDER_RANGES.dimAmount}
-        step={5}
+        {...SETTING_RANGES.dimAmount}
         disabled={!value.backgroundDim}
         onChange={(next) => update('dimAmount', next)}
       />
       <SliderRow
         icon={<Activity size={20} />}
         label={SETTING_COPY.menuOpacity.label}
-        {...LEGACY_SLIDER_RANGES.menuOpacity}
-        step={5}
+        {...SETTING_RANGES.menuOpacity}
         value={value.menuOpacity}
         onChange={(next) => update('menuOpacity', next)}
       />
@@ -104,9 +95,7 @@ export function SettingsTab({ settings }: { settings: OverlaySettingsApi }) {
         <SliderRow
           icon={<Gamepad2 size={20} />}
           label="Guide hold duration"
-          min={50}
-          max={1000}
-          step={50}
+          {...SETTING_RANGES.guideHoldMs}
           value={value.guideHoldMs}
           disabled={guidePress}
           onChange={(next) => update('guideHoldMs', next)}

@@ -144,7 +144,12 @@
       "settings": {
         "onboardingComplete": true
       },
-      "fixture": "populated"
+      "fixture": "populated",
+      "actions": [
+        {
+          "waitFor": ".media-art img"
+        }
+      ]
     },
     {
       "name": "states/wifi-picker",
@@ -364,6 +369,50 @@
       "actions": [
         {
           "press": ".media-button"
+        }
+      ]
+    },
+    {
+      "name": "states/focus-slider",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "focus": ".sd-slider"
+        }
+      ]
+    },
+    {
+      "name": "states/focus-seek",
+      "viewport": "regular",
+      "tab": "media",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "fixture": "populated",
+      "actions": [
+        {
+          "waitFor": ".media-art img"
+        },
+        {
+          "focus": ".media-seek"
+        }
+      ]
+    },
+    {
+      "name": "states/guide-hold-disabled",
+      "viewport": "regular",
+      "tab": "settings",
+      "settings": {
+        "onboardingComplete": true,
+        "guideActivationMode": "press"
+      },
+      "actions": [
+        {
+          "focus": ".color-swatches button"
         }
       ]
     },

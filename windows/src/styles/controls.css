@@ -384,3 +384,16 @@ button:disabled,
   cursor: not-allowed;
   opacity: 0.45;
 }
+
+/* A dimmed container already applies the opacity; do not dim its parts again. */
+.disabled button:disabled,
+.disabled .disabled {
+  opacity: 1;
+}
+
+/* Range inputs suppress the default outline (base.css); show controller and
+   keyboard focus on the slider row instead. */
+.sd-slider-container:has(input:focus-visible) {
+  border-color: var(--sd-focus-ring);
+  background: var(--sd-bg-item-hover);
+}

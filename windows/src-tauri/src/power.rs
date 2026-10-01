@@ -31,7 +31,6 @@ pub struct BatteryStatus {
     pub present: bool,
     pub percent: Option<f32>,
     pub charging: bool,
-    pub energy_saver_enabled: bool,
     pub remaining_seconds: Option<u32>,
     pub source: PowerSource,
 }
@@ -71,14 +70,6 @@ pub fn set_power_mode(source: &str, mode: PowerMode) -> Result<(), String> {
     }
 }
 
-pub fn energy_saver_always_on() -> Result<bool, String> {
-    Err("Windows does not expose a silent Energy Saver setter".into())
-}
-
-pub fn set_energy_saver_always_on(_enabled: bool) -> Result<(), String> {
-    Err("Always use Energy Saver is unavailable without Windows UI automation".into())
-}
-
 pub fn battery_status() -> Result<BatteryStatus, String> {
     let mut status = SYSTEM_POWER_STATUS::default();
     unsafe {
@@ -95,7 +86,6 @@ pub fn battery_status() -> Result<BatteryStatus, String> {
         present,
         percent: present.then_some(status.BatteryLifePercent as f32),
         charging: present && status.BatteryFlag & 8 != 0,
-        energy_saver_enabled: status.SystemStatusFlag != 0,
         remaining_seconds: (present && status.BatteryLifeTime != u32::MAX)
             .then_some(status.BatteryLifeTime),
         source,

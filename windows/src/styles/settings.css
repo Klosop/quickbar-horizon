@@ -18,8 +18,10 @@
   margin: 14px 0 0;
 }
 
-.guide-hold-setting.disabled .setting-heading {
-  opacity: 0.45;
+/* Trailing values such as "250 ms" never wrap; the description wraps instead. */
+.setting-heading > strong {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .category-tabs-setting {

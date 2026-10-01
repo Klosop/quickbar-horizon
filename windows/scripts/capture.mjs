@@ -114,6 +114,7 @@ async function runAction(page, action) {
     await page.mouse.down()
   }
   if (action.key) await page.keyboard.press(action.key)
+  if (action.focus) await page.focus(action.focus)
   if (action.waitFor) await page.waitForSelector(action.waitFor, { timeout: 10_000 })
 }
 

@@ -91,7 +91,7 @@
                 <strong>
                   #text "No battery detected"
                 <small>
-                  #text "Energy Saver remains available while plugged in."
+                  #text "Plugged In power mode applies to this device."
         <section class="qam-section">
           <h2 class="qam-section-title">
             #text "Live Telemetry"

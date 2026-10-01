@@ -90,6 +90,20 @@ export const SCENARIOS = [
   }),
   scenario({ name: 'states/hover-setting-row', tab: 'settings', actions: [{ hover: '.sd-list-item' }] }),
   scenario({ name: 'states/press-media-button', tab: 'media', actions: [{ press: '.media-button' }] }),
+  // Controller/keyboard focus (programmatic focus counts as :focus-visible here).
+  scenario({ name: 'states/focus-slider', actions: [{ focus: '.sd-slider' }] }),
+  scenario({
+    name: 'states/focus-seek',
+    tab: 'media',
+    fixture: 'populated',
+    actions: [{ waitFor: '.media-art img' }, { focus: '.media-seek' }],
+  }),
+  scenario({
+    name: 'states/guide-hold-disabled',
+    tab: 'settings',
+    settings: { guideActivationMode: 'press' },
+    actions: [{ focus: '.color-swatches button' }],
+  }),
 
   scenario({
     name: 'interaction/tab-click',

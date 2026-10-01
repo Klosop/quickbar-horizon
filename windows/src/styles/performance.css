@@ -98,15 +98,6 @@
   font-size: var(--qh-text-detail-size);
 }
 
-.battery-saver-row {
-  cursor: default;
-  margin-bottom: 0;
-}
-
-.battery-saver-row .sd-list-left {
-  min-width: 0;
-}
-
 .telemetry-row {
   padding: var(--qh-meter-padding-y) var(--qh-meter-padding-x);
   background: var(--sd-bg-item);

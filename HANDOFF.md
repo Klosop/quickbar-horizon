@@ -4,12 +4,10 @@ Read this first if you are an AI agent or a new session continuing this project.
 
 ## 1. Status
 
-- **Last updated:** 2026-10-01 ~14:10 (+08:00), M2 committed.
-- **Commits:** `98ccc9d` M0 · `b48bc69` M1 · `8001961` M2 prep · `9925bbf` M2.1 (icons + CSS) · **M2** = latest `git log` entry. Docs commits in between.
-- **Verified at M2:**
-  - `npm run capture:compare` gives 72/72 pixels + DOM identical on 2 passes. No PNG changed from the pre-refactor baseline; only DOM text changed, from the declared v6 renames.
-  - `cargo test` 17/17, vitest 6/6, oxlint 0 warnings, `npm run build` ✓, `check:generated` ✓.
-- **Next:** M3, steps in §1b.
+- **Last updated:** 2026-10-01 ~15:00 (+08:00), M3 committed.
+- **Commits:** `98ccc9d` M0 · `b48bc69` M1 · `f8dfba0` M2 · M3 = `e06d81d`/`9fafd7f`/`0ee3368`/`fbf8756` (M3.1–M3.4) + the **M3** commit (latest `git log` entry). Docs commits in between.
+- **Verified at M3:** 75/75 compare, vitest 6/6, cargo 19/19, oxlint 0, build ✓, check:generated ✓.
+- **Next:** M4, steps in §1c. Work in small steps and commit after each (sessions have timed out on large single steps).
 
 ### M2 summary (done)
 
@@ -25,8 +23,14 @@ Changes:
 
 ## 1b. M3 steps (Windows fixes; not started)
 
-- [ ] Settings ranges: `SettingsTab` sliders use `SETTING_RANGES` (dim 0–80, opacity 30–100, hold 50–1000) and the `LEGACY_SLIDER_RANGES` shim is removed. Intentional re-baseline of the settings scenarios.
-- [ ] Remove the dead "Always use Energy Saver" path: UI row, `set_energy_saver_always_on`, the `energySaver*` snapshot fields and the capability. The Rust side always errors and ROADMAP says not to restore it; it is only visible in the browser preview. Re-baseline the performance scenarios.
+- [x] Settings ranges: sliders spread `SETTING_RANGES` (dim 0–80, opacity 30–100, hold 50–1000/50); the legacy shim is gone.
+- [x] Energy Saver removed end to end: UI row, command, snapshot fields, capability, power.rs stubs, CSS. The no-battery copy now reads "Plugged In power mode applies to this device." `SystemBackup.energy_saver_*` stays (legacy file fields, harmless).
+- [x] UX fixes:
+  - Disabled parts inside a `.disabled` container no longer dim twice (`.disabled button:disabled, .disabled .disabled { opacity: 1 }`). The extra GUIDE Hold heading dim is removed.
+  - Slider rows show focus via `:has(input:focus-visible)`; the media seek bar gets a 2px ring.
+  - Setting values (`250 ms`) don't wrap.
+  - New scenarios: `states/focus-slider`, `states/focus-seek`, `states/guide-hold-disabled`; capture supports `{ focus: selector }`.
+- [x] Gate: 75/75 compare (re-baselined; every changed PNG reviewed), vitest 6/6, build ✓, oxlint 0, check:generated ✓, cargo 19/19.
 - [x] Off-main-thread commands: `lib.rs` has a `blocking()` helper (spawn_blocking). These are now async on the blocking pool: snapshot, volume/mute/mic, brightness, radios, airplane, audio output, power mode, system actions (sleep/hibernate block until resume), media control/seek. The cheap sync commands stay sync: settings load/save, OSK, Settings URIs, Game Bar registry, hide/exit. cargo 18/18.
 - [x] Artwork out of the periodic snapshot:
   - `MediaState.artworkKey` (Rust `artwork_key`) is set once the cache holds art for the track.
@@ -41,10 +45,13 @@ Changes:
   - Settings (`GuideConfig`) are re-read only on a new GUIDE press. cargo 19/19.
   - Not runtime-tested: needs a controller and the native app; covered only by unit tests of the pure parts.
 - [x] Registry: `system.rs` now uses `RegGetValueW`/`RegSetKeyValueW`/`RegDeleteKeyValueW` on HKCU (no more `reg.exe`). Deleting an already-missing value counts as restored. A round-trip test uses a scratch key `HKCU\Software\QuickbarHorizonRegistryTest` that is deleted afterwards. cargo 18/18.
-- [ ] UX bugs found in M2 (fix + intentional re-baseline):
-  - Disabled split pills and the disabled mute icon are dimmed twice (0.45 × 0.45).
-  - Range inputs show no focus ring (`input[type=range]:focus { outline: none }`). Show controller focus on `.sd-slider-container:focus-within`, and add a focused-slider scenario.
-- [ ] Gate: `npm test`, `cargo test`, `npm run build`, `check:generated`, `capture:compare` (re-baselined only where intended; review each changed PNG). Update this file and commit `M3: ...`.
+## 1c. M4 steps (Windows improvements; not started)
+
+- [ ] Dense tier: tokens.css already switches tier vars at `max-height: 500px`. Add `dense` viewport scenarios (1280×480 and 1280×360, all tabs plus placements), review them, and fix overflow (the sidebar must fit at 360).
+- [ ] Button-hint bar (A Select · B Back · LB/RB Tabs): show when `controllerConnected && settings.buttonHints`, pinned under the scrolling content, height `--qh-hint-bar-height`. Add a "Button Hints" toggle (copy from `SETTING_COPY`) and preview scenarios via the `populated` fixture.
+- [ ] Background blur: a `backgroundBlur` toggle. Rust applies a Tauri 2 window effect (`set_effects`, Blur/Acrylic) to the full-screen transparent window and clears it when off. Verify on device; the preview can't show it.
+- [ ] Controller rumble: C++ shim `qh_gameinput_rumble(low, high)` via `IGameInputDevice::SetRumbleState`. Rust stops it after about 120 ms. Fire on hold-to-confirm when `haptics` is on; add a "Controller Rumble" toggle.
+- [ ] Gate (as in M3), new reference screenshots, update this file, commit `M4: ...`.
 
 ## 2. Goal and user decisions (binding)
 

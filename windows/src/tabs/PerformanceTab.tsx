@@ -1,11 +1,10 @@
 import { BatteryLevelIcon } from '../components/BatteryLevelIcon'
-import { Switch } from '../components/Switch'
 import { TelemetryMeter } from '../components/TelemetryMeter'
 import { cx } from '../cx'
 import { formatDuration } from '../format'
-import { Battery, Leaf, PlugZap } from '../generated/icons'
+import { Battery, PlugZap } from '../generated/icons'
 import type { SystemStateApi } from '../hooks/useSystemState'
-import { setEnergySaverAlwaysOn, setPowerMode } from '../native'
+import { setPowerMode } from '../native'
 import type { PowerMode } from '../types'
 
 const POWER_LABELS: Record<PowerMode, { title: string; subtitle: string }> = {
@@ -84,28 +83,8 @@ export function PerformanceTab({ system }: { system: SystemStateApi }) {
               <Battery size={24} />
               <span>
                 <strong>No battery detected</strong>
-                <small>Energy Saver remains available while plugged in.</small>
+                <small>Plugged In power mode applies to this device.</small>
               </span>
-            </div>
-          )}
-          {capabilities.energySaver && (
-            <div className="sd-list-item battery-saver-row">
-              <span className="sd-list-left">
-                <Leaf size={20} />
-                <span>
-                  <span className="sd-list-title">Always use Energy Saver</span>
-                  <span className="sd-list-subtitle">
-                    {snapshot.energySaverEnabled
-                      ? 'Energy Saver is currently active'
-                      : 'Use Energy Saver on battery and while plugged in'}
-                  </span>
-                </span>
-              </span>
-              <Switch
-                checked={snapshot.energySaverAlwaysOn}
-                label="Always use Energy Saver"
-                onChange={() => void runCommand(setEnergySaverAlwaysOn(!snapshot.energySaverAlwaysOn))}
-              />
             </div>
           )}
         </div>

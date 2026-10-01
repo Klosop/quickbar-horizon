@@ -117,11 +117,6 @@ async fn set_power_mode(source: String, mode: PowerMode) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn set_energy_saver_always_on(enabled: bool) -> Result<(), String> {
-    power::set_energy_saver_always_on(enabled)
-}
-
-#[tauri::command]
 async fn get_wifi_networks(scan: bool) -> Result<Vec<WifiNetwork>, String> {
     tauri::async_runtime::spawn_blocking(move || {
         if scan {
@@ -369,7 +364,6 @@ pub fn run() {
             set_airplane_mode,
             set_audio_output,
             set_power_mode,
-            set_energy_saver_always_on,
             get_wifi_networks,
             connect_wifi,
             disconnect_wifi,

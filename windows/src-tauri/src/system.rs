@@ -143,7 +143,6 @@ impl SystemService {
         let brightness = self.brightness.current();
         let radios = radio_states().unwrap_or_default();
         let battery = power::battery_status().ok();
-        let energy_saver_always_on = power::energy_saver_always_on().ok();
         let power_modes = power::power_preferences().ok();
         let (ac_power_mode, dc_power_mode) =
             power_modes.unwrap_or((PowerMode::Balanced, PowerMode::Balanced));
@@ -165,7 +164,6 @@ impl SystemService {
                 wifi: radios.wifi_available,
                 bluetooth: radios.bluetooth_available,
                 battery: battery_present,
-                energy_saver: energy_saver_always_on.is_some(),
                 power_modes: power_modes.is_some(),
                 wifi_networks: radios.wifi_available,
                 bluetooth_devices: radios.bluetooth_available,
@@ -188,8 +186,6 @@ impl SystemService {
             power_source,
             battery_percent: battery.and_then(|state| state.percent),
             battery_charging: battery.is_some_and(|state| state.charging),
-            energy_saver_enabled: battery.is_some_and(|state| state.energy_saver_enabled),
-            energy_saver_always_on: energy_saver_always_on.unwrap_or(false),
             battery_remaining_seconds: battery.and_then(|state| state.remaining_seconds),
             controller_connected: self.game_input_available && controller::connected(),
             audio_output_id,
