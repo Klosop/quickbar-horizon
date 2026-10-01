@@ -1,0 +1,123 @@
+<main class="app-wrapper" style="--sd-bg-active: #1a9fff">
+  <div class="app-container">
+    <button aria-label="Close Quickbar" class="desktop-backdrop dimmed" data-motion="open" style="--dim-opacity: 0.3" type="button">
+    <section class="overlay-menu right" data-motion="open" style="backdrop-filter: none; background-color: rgb(36, 38, 43)">
+      <nav aria-label="Quickbar sections" class="qam-sidebar system-tab-above-settings tabs-lower">
+        <div class="qam-category-tabs">
+          <button class="qam-tab" data-focusable="true" title="Notifications" type="button">
+            <svg aria-hidden="true" class="lucide lucide-bell" fill="none" height="25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="25" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10.268 21a2 2 0 0 0 3.464 0">
+              <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326">
+          <button class="active qam-tab" data-focusable="true" title="Quick Settings" type="button">
+            <svg aria-hidden="true" class="lucide lucide-sliders-horizontal" fill="none" height="25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="25" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 5H3">
+              <path d="M12 19H3">
+              <path d="M14 3v4">
+              <path d="M16 17v4">
+              <path d="M21 12h-9">
+              <path d="M21 19h-5">
+              <path d="M21 5h-7">
+              <path d="M8 10v4">
+              <path d="M8 12H3">
+          <button class="qam-tab" data-focusable="true" title="Performance" type="button">
+            <svg aria-hidden="true" class="lucide lucide-gauge" fill="none" height="25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="25" xmlns="http://www.w3.org/2000/svg">
+              <path d="m12 14 4-4">
+              <path d="M3.34 19a10 10 0 1 1 17.32 0">
+          <button class="qam-tab" data-focusable="true" title="Media" type="button">
+            <svg aria-hidden="true" class="lucide lucide-music-2 lucide-music2" fill="none" height="25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="25" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="8" cy="18" r="4">
+              <path d="M12 18V2l7 4">
+        <div class="qam-sidebar-footer">
+          <div class="sidebar-divider">
+          <button class="footer-tab qam-tab system-power-tab" data-focusable="true" title="System Power" type="button">
+            <svg aria-hidden="true" class="lucide lucide-power" fill="none" height="25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="25" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2v10">
+              <path d="M18.4 6.6a9 9 0 1 1-12.77.04">
+          <button class="qam-tab settings-tab" data-focusable="true" title="Quickbar Settings" type="button">
+            <svg aria-hidden="true" class="lucide lucide-settings" fill="none" height="25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="25" xmlns="http://www.w3.org/2000/svg">
+              <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915">
+              <circle cx="12" cy="12" r="3">
+      <div class="qam-content">
+        <header class="qam-header-container">
+          <h1 class="qam-header">
+            #text "Quick Settings"
+          <div class="qam-battery">
+            <span aria-hidden="true" class="battery-level-icon plugged-in" style="--battery-fill-width: 51.25%; height: 20px; width: 20px">
+              <span class="battery-level-fill">
+              <svg aria-hidden="true" class="lucide lucide-battery-charging" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg">
+                <path d="m11 7-3 5h4l-3 5">
+                <path d="M14.856 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.935">
+                <path d="M22 14v-4">
+                <path d="M5.14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.936">
+            <span>
+              #text "82%"
+        <section class="qam-section">
+          <div class="sd-toggles-grid">
+            <div class="active sd-pill-split">
+              <button class="sd-pill-split-left" data-focusable="true" type="button">
+                <svg aria-hidden="true" class="lucide lucide-wifi" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 20h.01">
+                  <path d="M2 8.82a15 15 0 0 1 20 0">
+                  <path d="M5 12.859a10 10 0 0 1 14 0">
+                  <path d="M8.5 16.429a5 5 0 0 1 7 0">
+                #text " Wi-Fi"
+              <span class="sd-pill-split-divider">
+              <button aria-expanded="false" aria-label="Show Wi-Fi networks" class="sd-pill-split-right" data-focusable="true" type="button">
+                <svg aria-hidden="true" class="lucide lucide-chevron-right picker-chevron" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                  <path d="m9 18 6-6-6-6">
+            <div class="active sd-pill-split">
+              <button class="sd-pill-split-left" data-focusable="true" type="button">
+                <svg aria-hidden="true" class="lucide lucide-bluetooth" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                  <path d="m7 7 10 10-5 5V2l5 5L7 17">
+                #text " Bluetooth"
+              <span class="sd-pill-split-divider">
+              <button aria-expanded="false" aria-label="Show paired Bluetooth devices" class="sd-pill-split-right" data-focusable="true" type="button">
+                <svg aria-hidden="true" class="lucide lucide-chevron-right picker-chevron" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                  <path d="m9 18 6-6-6-6">
+            <button class="sd-pill" data-focusable="true" type="button">
+              <svg aria-hidden="true" class="lucide lucide-plane" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z">
+              #text "Airplane Mode"
+            <button aria-label="Mute microphone" aria-pressed="false" class="sd-pill" data-focusable="true" type="button">
+              <svg aria-hidden="true" class="lucide lucide-mic" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 19v3">
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2">
+                <rect height="13" rx="3" width="6" x="9" y="2">
+              #text "Microphone"
+        <section class="qam-section">
+          <div class="sd-slider-container">
+            <span class="sd-slider-icon" title="Display brightness">
+              <svg aria-hidden="true" class="lucide lucide-monitor" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg">
+                <rect height="14" rx="2" width="20" x="2" y="3">
+                <line x1="8" x2="16" y1="21" y2="21">
+                <line x1="12" x2="12" y1="17" y2="21">
+            <input :value="80" aria-label="Display brightness" class="sd-slider" data-controller-step="2" data-focusable="true" max="100" min="0" step="2" style="background: linear-gradient(to right, var(--sd-bg-active) 80%, #3f444c 80%)" type="range" value="80">
+            <span class="slider-value">
+              #text "80"
+          <div class="sd-slider-container">
+            <button aria-label="Mute system audio" aria-pressed="false" class="sd-slider-icon sd-slider-icon-button" data-focusable="true" title="Mute system audio" type="button">
+              <svg aria-hidden="true" class="lucide lucide-volume-2 lucide-volume2" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg">
+                <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z">
+                <path d="M16 9a5 5 0 0 1 0 6">
+                <path d="M19.364 18.364a9 9 0 0 0 0-12.728">
+            <input :value="66" aria-label="Master volume" class="sd-slider" data-controller-step="2" data-focusable="true" max="100" min="0" step="2" style="background: linear-gradient(to right, var(--sd-bg-active) 65%, #3f444c 65%)" type="range" value="65">
+            <span class="slider-value">
+              #text "65"
+          <div class="audio-output-picker">
+            <button aria-expanded="false" class="audio-output-trigger sd-list-item" data-focusable="true" type="button">
+              <span class="sd-list-left">
+                <span class="sd-list-icon">
+                  <svg aria-hidden="true" class="lucide lucide-volume-2 lucide-volume2" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z">
+                    <path d="M16 9a5 5 0 0 1 0 6">
+                    <path d="M19.364 18.364a9 9 0 0 0 0-12.728">
+                <span>
+                  <span class="sd-list-title">
+                    #text "Headset"
+                  <span class="sd-list-subtitle">
+                    #text "2 outputs available"
+              <svg aria-hidden="true" class="audio-picker-chevron lucide lucide-chevron-right" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                <path d="m9 18 6-6-6-6">
+    <button class="error-toast" type="button">
+      #text "Error: Native command unavailable in browser preview"
+@focus (none)

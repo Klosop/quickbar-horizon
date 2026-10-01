@@ -1,10 +1,16 @@
 // Screenshot scenarios for the Windows UI browser preview (see capture.mjs).
 // Setting values use the v6 contract names; the preview harness accepts them.
+//
+// Actions run in order after the panel is open:
+//   { click | hover | press: selector }  pointer input (press = mouse down, held)
+//   { key: 'Escape' }                    keyboard input
+//   { waitFor: selector }                wait until the selector matches
 
 export const VIEWPORTS = {
   regular: { width: 1280, height: 800 },
   compact: { width: 1280, height: 640 },
-  short: { width: 1280, height: 480 },
+  // Shortest compact-tier height; the dense tier (<= 500) gets its own set in M4.
+  short: { width: 1280, height: 540 },
 }
 
 // Stand-in for the game behind the overlay so dim and blur are visible. Flat
@@ -55,6 +61,67 @@ export const SCENARIOS = [
   scenario({ name: 'states/performance-unsupported', tab: 'performance', fixture: 'unsupported' }),
   scenario({ name: 'states/media-unsupported', tab: 'media', fixture: 'unsupported' }),
 
+  scenario({ name: 'states/hover-pill', actions: [{ hover: '.sd-toggles-grid > .sd-pill' }] }),
+  scenario({
+    name: 'states/hover-split-left',
+    actions: [{ hover: '.sd-pill-split:nth-child(2) .sd-pill-split-left' }],
+  }),
+  scenario({ name: 'states/hover-slider', actions: [{ hover: '.sd-slider-container' }] }),
+  scenario({ name: 'states/hover-list-item', actions: [{ hover: '.audio-output-trigger' }] }),
+  scenario({ name: 'states/hover-tab', actions: [{ hover: '.qam-category-tabs .qam-tab:nth-child(3)' }] }),
+  scenario({
+    name: 'states/hover-power-segment',
+    tab: 'performance',
+    actions: [{ hover: '.power-mode-segmented button:nth-child(3)' }],
+  }),
+  scenario({ name: 'states/hover-action-tile', tab: 'system', actions: [{ hover: '.system-action' }] }),
+  scenario({ name: 'states/hover-hold-tile', tab: 'system', actions: [{ hover: '.system-action.destructive' }] }),
+  scenario({
+    name: 'states/hover-notification',
+    tab: 'notifications',
+    fixture: 'populated',
+    actions: [{ hover: '.notification-item' }],
+  }),
+  scenario({ name: 'states/hover-setting-row', tab: 'settings', actions: [{ hover: '.sd-list-item' }] }),
+  scenario({ name: 'states/press-media-button', tab: 'media', actions: [{ press: '.media-button' }] }),
+
+  scenario({
+    name: 'interaction/tab-click',
+    actions: [{ click: '.qam-category-tabs .qam-tab:nth-child(3)' }, { waitFor: '.power-preference-list' }],
+  }),
+  scenario({
+    name: 'interaction/toggle-dim-off',
+    tab: 'settings',
+    actions: [{ click: '.switch' }, { waitFor: '.desktop-backdrop:not(.dimmed)' }],
+  }),
+  scenario({
+    name: 'interaction/escape-close',
+    actions: [{ key: 'Escape' }, { waitFor: '.overlay-menu[data-motion="closed"]' }],
+  }),
+  scenario({
+    name: 'interaction/wifi-toggle-error',
+    actions: [{ click: '.sd-pill-split-left' }, { waitFor: '.error-toast' }],
+  }),
+  scenario({
+    name: 'interaction/power-mode-error',
+    tab: 'performance',
+    actions: [{ click: '.power-mode-segmented button:nth-child(3)' }, { waitFor: '.error-toast' }],
+  }),
+  scenario({
+    name: 'interaction/audio-select-error',
+    actions: [
+      { click: '.audio-output-trigger' },
+      { click: '.audio-output-option:nth-child(2)' },
+      { waitFor: '.error-toast' },
+    ],
+  }),
+  scenario({
+    name: 'interaction/reset-defaults',
+    tab: 'settings',
+    settings: { menuPosition: 'left', accentColor: '#ef4444' },
+    actions: [{ click: '.settings-actions .secondary-action' }, { waitFor: '.overlay-menu.right' }],
+  }),
+
   ...['regular', 'compact'].flatMap((viewport) =>
     CATEGORY_POSITIONS.flatMap((categoryTabsPosition) =>
       SYSTEM_POSITIONS.map((systemTabPosition) =>
@@ -65,6 +132,17 @@ export const SCENARIOS = [
         }),
       ),
     ),
+  ),
+  ...[
+    ['middle', 'grouped'],
+    ['middle', 'above-settings'],
+    ['bottom', 'below-settings'],
+  ].map(([categoryTabsPosition, systemTabPosition]) =>
+    scenario({
+      name: `placement/short-${categoryTabsPosition}-${systemTabPosition}`,
+      viewport: 'short',
+      settings: { categoryTabsPosition, systemTabPosition },
+    }),
   ),
   scenario({ name: 'placement/position-left', settings: { menuPosition: 'left' } }),
 

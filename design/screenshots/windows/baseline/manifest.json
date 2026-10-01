@@ -11,7 +11,7 @@
     },
     "short": {
       "width": 1280,
-      "height": 480
+      "height": 540
     }
   },
   "deviceScaleFactor": 1,
@@ -222,6 +222,267 @@
         "onboardingComplete": true
       },
       "fixture": "unsupported"
+    },
+    {
+      "name": "states/hover-pill",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "hover": ".sd-toggles-grid > .sd-pill"
+        }
+      ]
+    },
+    {
+      "name": "states/hover-split-left",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "hover": ".sd-pill-split:nth-child(2) .sd-pill-split-left"
+        }
+      ]
+    },
+    {
+      "name": "states/hover-slider",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "hover": ".sd-slider-container"
+        }
+      ]
+    },
+    {
+      "name": "states/hover-list-item",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "hover": ".audio-output-trigger"
+        }
+      ]
+    },
+    {
+      "name": "states/hover-tab",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "hover": ".qam-category-tabs .qam-tab:nth-child(3)"
+        }
+      ]
+    },
+    {
+      "name": "states/hover-power-segment",
+      "viewport": "regular",
+      "tab": "performance",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "hover": ".power-mode-segmented button:nth-child(3)"
+        }
+      ]
+    },
+    {
+      "name": "states/hover-action-tile",
+      "viewport": "regular",
+      "tab": "system",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "hover": ".system-action"
+        }
+      ]
+    },
+    {
+      "name": "states/hover-hold-tile",
+      "viewport": "regular",
+      "tab": "system",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "hover": ".system-action.destructive"
+        }
+      ]
+    },
+    {
+      "name": "states/hover-notification",
+      "viewport": "regular",
+      "tab": "notifications",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "fixture": "populated",
+      "actions": [
+        {
+          "hover": ".notification-item"
+        }
+      ]
+    },
+    {
+      "name": "states/hover-setting-row",
+      "viewport": "regular",
+      "tab": "settings",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "hover": ".sd-list-item"
+        }
+      ]
+    },
+    {
+      "name": "states/press-media-button",
+      "viewport": "regular",
+      "tab": "media",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "press": ".media-button"
+        }
+      ]
+    },
+    {
+      "name": "interaction/tab-click",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "click": ".qam-category-tabs .qam-tab:nth-child(3)"
+        },
+        {
+          "waitFor": ".power-preference-list"
+        }
+      ]
+    },
+    {
+      "name": "interaction/toggle-dim-off",
+      "viewport": "regular",
+      "tab": "settings",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "click": ".switch"
+        },
+        {
+          "waitFor": ".desktop-backdrop:not(.dimmed)"
+        }
+      ]
+    },
+    {
+      "name": "interaction/escape-close",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "key": "Escape"
+        },
+        {
+          "waitFor": ".overlay-menu[data-motion=\"closed\"]"
+        }
+      ]
+    },
+    {
+      "name": "interaction/wifi-toggle-error",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "click": ".sd-pill-split-left"
+        },
+        {
+          "waitFor": ".error-toast"
+        }
+      ]
+    },
+    {
+      "name": "interaction/power-mode-error",
+      "viewport": "regular",
+      "tab": "performance",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "click": ".power-mode-segmented button:nth-child(3)"
+        },
+        {
+          "waitFor": ".error-toast"
+        }
+      ]
+    },
+    {
+      "name": "interaction/audio-select-error",
+      "viewport": "regular",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true
+      },
+      "actions": [
+        {
+          "click": ".audio-output-trigger"
+        },
+        {
+          "click": ".audio-output-option:nth-child(2)"
+        },
+        {
+          "waitFor": ".error-toast"
+        }
+      ]
+    },
+    {
+      "name": "interaction/reset-defaults",
+      "viewport": "regular",
+      "tab": "settings",
+      "settings": {
+        "onboardingComplete": true,
+        "menuPosition": "left",
+        "accentColor": "#ef4444"
+      },
+      "actions": [
+        {
+          "click": ".settings-actions .secondary-action"
+        },
+        {
+          "waitFor": ".overlay-menu.right"
+        }
+      ]
     },
     {
       "name": "placement/regular-top-grouped",
@@ -456,6 +717,36 @@
     {
       "name": "placement/compact-bottom-below-settings",
       "viewport": "compact",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "bottom",
+        "systemTabPosition": "below-settings"
+      }
+    },
+    {
+      "name": "placement/short-middle-grouped",
+      "viewport": "short",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "middle",
+        "systemTabPosition": "grouped"
+      }
+    },
+    {
+      "name": "placement/short-middle-above-settings",
+      "viewport": "short",
+      "tab": "quick",
+      "settings": {
+        "onboardingComplete": true,
+        "categoryTabsPosition": "middle",
+        "systemTabPosition": "above-settings"
+      }
+    },
+    {
+      "name": "placement/short-bottom-below-settings",
+      "viewport": "short",
       "tab": "quick",
       "settings": {
         "onboardingComplete": true,

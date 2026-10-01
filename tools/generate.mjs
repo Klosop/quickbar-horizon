@@ -63,6 +63,16 @@ export function pascal(name) {
 const snake = (name) => kebab(name).replace(/-/g, '_')
 const screaming = (name) => snake(name).toUpperCase()
 
+// lucide-react's own class naming (toKebabCase(toPascalCase(name))): "gamepad-2"
+// becomes "gamepad2". Reproduced so generated icons render the identical DOM.
+export function lucideClasses(name) {
+  const camel = name.replace(/^([A-Z])|[\s-_]+(\w)/g, (_match, first, next) =>
+    next ? next.toUpperCase() : first.toLowerCase(),
+  )
+  const legacy = (camel.charAt(0).toUpperCase() + camel.slice(1)).replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
+  return [...new Set(['lucide', `lucide-${legacy}`, `lucide-${name}`])].join(' ')
+}
+
 export function formatNumber(value) {
   if (!Number.isFinite(value)) throw new Error(`Non-finite number: ${value}`)
   const rounded = Math.round(value * 10_000) / 10_000
@@ -376,6 +386,7 @@ export function generateCss({ tokens, tabs }) {
   for (const [name, role] of Object.entries(tokens.text)) {
     lines.push(`  --qh-text-${kebab(name)}-size: ${formatNumber(role.size)}px;`)
     lines.push(`  --qh-text-${kebab(name)}-weight: ${role.weight};`)
+    if (role.lineHeight !== undefined) lines.push(`  --qh-text-${kebab(name)}-line-height: ${formatNumber(role.lineHeight)};`)
   }
   lines.push(`  --qh-letter-spacing-caps: ${formatNumber(tokens.text.header.letterSpacing)}px;`)
   for (const [name, value] of Object.entries(tokens.size)) {
@@ -482,7 +493,7 @@ export function generateIconsTsx({ icons }) {
     'const hasA11yProp = (props: Record<string, unknown>) =>',
     "  Object.keys(props).some((key) => key.startsWith('aria-') || key === 'role' || key === 'title')",
     '',
-    'function createIcon(name: string, node: IconNode) {',
+    'function createIcon(name: string, classes: string, node: IconNode) {',
     '  function Icon({ size = 24, color = \'currentColor\', strokeWidth = 2, className, children, ...rest }: IconProps) {',
     '    return createElement(',
     "      'svg',",
@@ -496,7 +507,7 @@ export function generateIconsTsx({ icons }) {
     '        strokeWidth,',
     "        strokeLinecap: 'round',",
     "        strokeLinejoin: 'round',",
-    "        className: ['lucide', `lucide-${name}`, className].filter(Boolean).join(' '),",
+    "        className: className ? `${classes} ${className}` : classes,",
     "        ...(!children && !hasA11yProp(rest) ? { 'aria-hidden': 'true' } : {}),",
     '        ...rest,',
     '      },',
@@ -513,7 +524,7 @@ export function generateIconsTsx({ icons }) {
     const nodes = icons.icons[name]
       .map(([tag, attributes]) => `  [${tsQuote(tag)}, { ${Object.entries(attributes).map(([key, value]) => `${key}: ${tsQuote(value)}`).join(', ')} }],`)
       .join('\n')
-    lines.push(`export const ${pascal(name)} = createIcon(${tsQuote(name)}, [\n${nodes}\n])`, '')
+    lines.push(`export const ${pascal(name)} = createIcon(${tsQuote(name)}, ${tsQuote(lucideClasses(name))}, [\n${nodes}\n])`, '')
   }
   lines.push(`export type IconName = ${names.map(tsQuote).join(' | ')}`, '')
   lines.push('export const ICONS: Record<IconName, ReturnType<typeof createIcon>> = {')

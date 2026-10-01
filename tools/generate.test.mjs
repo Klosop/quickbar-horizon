@@ -14,6 +14,7 @@ import {
   generateTokensTs,
   kebab,
   loadSources,
+  lucideClasses,
   nodeToPathData,
   pascal,
   sidebarMetrics,
@@ -85,6 +86,13 @@ describe('helpers', () => {
     assert.equal(pascal('sliders-horizontal'), 'SlidersHorizontal')
   })
 
+  it('reproduce lucide-react class names', () => {
+    assert.equal(lucideClasses('wifi'), 'lucide lucide-wifi')
+    assert.equal(lucideClasses('gamepad-2'), 'lucide lucide-gamepad2 lucide-gamepad-2')
+    assert.equal(lucideClasses('sliders-horizontal'), 'lucide lucide-sliders-horizontal')
+    assert.equal(lucideClasses('volume-x'), 'lucide lucide-volume-x')
+  })
+
   it('convert colors to ARGB', () => {
     assert.equal(argbHex('#1a1b1c'), '0xFF1A1B1C')
     assert.equal(argbHex('rgba(255, 255, 255, 0.05)'), '0x0DFFFFFF')
@@ -122,6 +130,7 @@ describe('outputs', () => {
     assert.match(css, /--sd-bg-sidebar: #1a1b1c;/)
     assert.match(css, /--sd-divider: rgba\(255, 255, 255, 0\.05\);/)
     assert.match(css, /--qh-text-header-size: 18\.4px;/)
+    assert.match(css, /--qh-text-body-line-height: 1\.35;/)
     assert.match(css, /--qh-panel-max-fraction: 65%;/)
     const compact = css.slice(css.indexOf('@media (max-height: 700px)'))
     assert.match(compact, /--qh-tab-height: 60px;/)

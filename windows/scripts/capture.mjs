@@ -1,12 +1,17 @@
 #!/usr/bin/env node
-// Captures deterministic screenshots of the Windows UI browser preview with the
-// installed Microsoft Edge (playwright-core, no browser download).
+// Captures deterministic screenshots and DOM snapshots of the Windows UI browser
+// preview with the installed Microsoft Edge (playwright-core, no browser download).
 //
 //   node scripts/capture.mjs                  write the reference set design/screenshots/windows/<set>
 //   node scripts/capture.mjs --compare        capture to .screenshots/ and compare with the reference set
-//   options: --set <name> (default: baseline)   --only <substring>
+//   options:
+//     --set <name>          reference set (default: baseline)
+//     --only <substring>    limit to matching scenario names
+//     --dom-map a:b,c:d     compare mode: apply text replacements to reference DOM
+//                           snapshots first (declares intentional renames)
 //
-// Compare mode exits 1 when any screenshot differs and writes <name>.diff.png next to it.
+// Compare mode exits 1 when any screenshot or DOM snapshot differs; it writes the
+// actual files plus <name>.diff.png next to each mismatch in .screenshots/.
 
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
@@ -30,7 +35,15 @@ function parseArgs(argv) {
   }
   const set = option('--set', 'baseline')
   if (!/^[a-z0-9-]+$/.test(set)) throw new Error(`Invalid --set name: ${set}`)
-  return { compare: argv.includes('--compare'), set, only: option('--only', null) }
+  const domMap = (option('--dom-map', '') ?? '')
+    .split(',')
+    .filter(Boolean)
+    .map((pair) => {
+      const [from, to] = pair.split(':')
+      if (!from || to === undefined) throw new Error(`Invalid --dom-map entry: ${pair}`)
+      return [from, to]
+    })
+  return { compare: argv.includes('--compare'), set, only: option('--only', null), domMap }
 }
 
 function scenarioUrl(base, scenario) {
@@ -39,6 +52,69 @@ function scenarioUrl(base, scenario) {
   url.searchParams.set('settings', JSON.stringify(scenario.settings))
   if (scenario.fixture) url.searchParams.set('fixture', scenario.fixture)
   return url.href
+}
+
+// Runs in the page: a normalized, attribute-sorted outline of #root so harmless
+// differences (attribute order, class order, split text nodes) do not count.
+function serializeDom() {
+  const lines = []
+  const describe = (element) => {
+    const classes = [...element.classList].sort()
+    return `${element.localName}${classes.length ? `.${classes.join('.')}` : ''}`
+  }
+  const walk = (node, depth) => {
+    const pad = '  '.repeat(depth)
+    let text = ''
+    const flush = () => {
+      if (text) lines.push(`${pad}#text ${JSON.stringify(text)}`)
+      text = ''
+    }
+    for (const child of node.childNodes) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        text += child.data
+        continue
+      }
+      if (child.nodeType !== Node.ELEMENT_NODE) continue
+      flush()
+      const attributes = [...child.attributes]
+        .map(({ name, value }) => {
+          if (name === 'class') return [name, value.split(/\s+/).filter(Boolean).sort().join(' ')]
+          if (name === 'style') {
+            return [name, value.split(';').map((part) => part.trim()).filter(Boolean).sort().join('; ')]
+          }
+          return [name, value]
+        })
+        .filter(([name, value]) => !(name === 'class' && value === ''))
+      if (child instanceof HTMLInputElement) attributes.push([':value', child.value])
+      attributes.sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
+      const rendered = attributes.map(([name, value]) => `${name}=${JSON.stringify(value)}`).join(' ')
+      lines.push(`${pad}<${child.localName}${rendered ? ` ${rendered}` : ''}>`)
+      walk(child, depth + 1)
+    }
+    flush()
+  }
+  const root = document.getElementById('root')
+  walk(root, 0)
+  const focusPath = []
+  for (let element = document.activeElement; element && element !== root; element = element.parentElement) {
+    const index = element.parentElement ? [...element.parentElement.children].indexOf(element) : 0
+    focusPath.unshift(`${describe(element)}:${index}`)
+  }
+  lines.push(`@focus ${root.contains(document.activeElement) ? focusPath.join(' > ') : '(none)'}`)
+  return `${lines.join('\n')}\n`
+}
+
+async function runAction(page, action) {
+  if (action.click) await page.click(action.click)
+  if (action.hover) await page.hover(action.hover)
+  if (action.press) {
+    const box = await page.locator(action.press).first().boundingBox()
+    if (!box) throw new Error(`Cannot press hidden element ${action.press}`)
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+  }
+  if (action.key) await page.keyboard.press(action.key)
+  if (action.waitFor) await page.waitForSelector(action.waitFor, { timeout: 10_000 })
 }
 
 async function capture(browser, base, scenario) {
@@ -68,14 +144,15 @@ async function capture(browser, base, scenario) {
     await page.addStyleTag({ content: WALLPAPER_CSS })
     await page.waitForSelector('.overlay-menu[data-motion="open"]', { timeout: 10_000 })
     await page.evaluate(() => document.fonts.ready)
-    for (const action of scenario.actions) {
-      if (action.click) await page.click(action.click)
-      if (action.waitFor) await page.waitForSelector(action.waitFor, { timeout: 10_000 })
-    }
-    // Park the pointer over the backdrop so no control keeps a hover state.
-    await page.mouse.move(2, 2)
-    // Let state-driven transitions (e.g. controls fading to disabled) finish and
-    // their compositor layers settle, so repeated runs are pixel-identical.
+
+    const keepsPointer = scenario.actions.some((action) => action.hover || action.press)
+    for (const action of scenario.actions) await runAction(page, action)
+    // Park the pointer over the backdrop so no control keeps a hover state,
+    // unless the scenario is about a pointer state.
+    if (!keepsPointer) await page.mouse.move(2, 2)
+
+    // Let state-driven animations finish and compositor layers settle, so
+    // repeated runs are pixel-identical.
     await page.waitForFunction(
       () =>
         document.getAnimations().every((animation) => {
@@ -87,7 +164,9 @@ async function capture(browser, base, scenario) {
     )
     await page.waitForTimeout(SETTLE_MS)
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-    return await page.screenshot({ animations: 'disabled', caret: 'hide' })
+    const image = await page.screenshot({ animations: 'disabled', caret: 'hide' })
+    const dom = await page.evaluate(serializeDom)
+    return { image, dom }
   } finally {
     await context.close()
   }
@@ -139,8 +218,19 @@ async function pixelDiff(browser, expected, actual) {
   }
 }
 
+function firstDomDifference(expected, actual) {
+  const left = expected.split('\n')
+  const right = actual.split('\n')
+  for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
+    if (left[index] !== right[index]) {
+      return `line ${index + 1}\n      expected: ${left[index] ?? '(end)'}\n      actual:   ${right[index] ?? '(end)'}`
+    }
+  }
+  return 'no difference'
+}
+
 async function main() {
-  const { compare, set, only } = parseArgs(process.argv.slice(2))
+  const { compare, set, only, domMap } = parseArgs(process.argv.slice(2))
   const scenarios = SCENARIOS.filter((scenario) => !only || scenario.name.includes(only))
   if (!scenarios.length) throw new Error(`No scenarios match --only ${only}`)
 
@@ -167,41 +257,49 @@ async function main() {
 
   const failures = []
   try {
-    if (!compare) await rm(referenceDir, { recursive: true, force: true })
+    if (compare) await rm(outputDir, { recursive: true, force: true })
+    else if (!only) await rm(referenceDir, { recursive: true, force: true })
     for (const scenario of scenarios) {
-      const image = await capture(browser, base, scenario)
+      const { image, dom } = await capture(browser, base, scenario)
       const file = path.join(outputDir, `${scenario.name}.png`)
+      const domFile = path.join(outputDir, `${scenario.name}.dom.txt`)
       await mkdir(path.dirname(file), { recursive: true })
       await writeFile(file, image)
+      await writeFile(domFile, dom)
 
       if (!compare) {
         console.log(`captured ${scenario.name}`)
         continue
       }
       const referenceFile = path.join(referenceDir, `${scenario.name}.png`)
+      const referenceDomFile = path.join(referenceDir, `${scenario.name}.dom.txt`)
       if (!existsSync(referenceFile)) {
         failures.push(`${scenario.name}: no reference image`)
         continue
       }
+
+      const problems = []
       const reference = await readFile(referenceFile)
-      if (reference.equals(image)) {
-        console.log(`identical ${scenario.name}`)
-        continue
+      if (!reference.equals(image)) {
+        const diff = await pixelDiff(browser, reference, image)
+        if (diff.pixels !== 0) {
+          if (diff.image) await writeFile(file.replace(/\.png$/, '.diff.png'), Buffer.from(diff.image, 'base64'))
+          problems.push(diff.pixels < 0 ? `size ${diff.size}` : `${diff.pixels} of ${diff.total} pixels differ`)
+        }
       }
-      const diff = await pixelDiff(browser, reference, image)
-      if (diff.pixels === 0) {
-        console.log(`identical ${scenario.name} (pixels equal, encoding differs)`)
-        continue
+      if (existsSync(referenceDomFile)) {
+        let referenceDom = await readFile(referenceDomFile, 'utf8')
+        for (const [from, to] of domMap) referenceDom = referenceDom.replaceAll(from, to)
+        if (referenceDom !== dom) problems.push(`DOM differs at ${firstDomDifference(referenceDom, dom)}`)
+      } else {
+        problems.push('no reference DOM snapshot')
       }
-      if (diff.image) await writeFile(file.replace(/\.png$/, '.diff.png'), Buffer.from(diff.image, 'base64'))
-      failures.push(
-        diff.pixels < 0
-          ? `${scenario.name}: size ${diff.size}`
-          : `${scenario.name}: ${diff.pixels} of ${diff.total} pixels differ`,
-      )
+
+      if (problems.length) failures.push(`${scenario.name}: ${problems.join('; ')}`)
+      else console.log(`identical ${scenario.name}`)
     }
 
-    if (!compare) {
+    if (!compare && !only) {
       const manifest = {
         browser: `msedge ${browser.version()}`,
         viewports: VIEWPORTS,
@@ -225,13 +323,13 @@ async function main() {
 
   if (compare) {
     if (failures.length) {
-      console.error(`\n${failures.length} of ${scenarios.length} screenshots differ:\n  ${failures.join('\n  ')}`)
-      console.error(`Diff images: ${outputDir}`)
+      console.error(`\n${failures.length} of ${scenarios.length} scenarios differ:\n  ${failures.join('\n  ')}`)
+      console.error(`Actual files and diffs: ${outputDir}`)
       return 1
     }
-    console.log(`\nAll ${scenarios.length} screenshots match ${path.relative(REPO_ROOT, referenceDir)}.`)
+    console.log(`\nAll ${scenarios.length} scenarios match ${path.relative(REPO_ROOT, referenceDir)} (pixels and DOM).`)
   } else {
-    console.log(`\nWrote ${scenarios.length} screenshots to ${path.relative(REPO_ROOT, referenceDir)}.`)
+    console.log(`\nWrote ${scenarios.length} scenarios to ${path.relative(REPO_ROOT, referenceDir)}.`)
   }
   return 0
 }

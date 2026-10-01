@@ -78,8 +78,10 @@
   --qh-text-meter-weight: 400;
   --qh-text-body-size: 12px;
   --qh-text-body-weight: 400;
+  --qh-text-body-line-height: 1.35;
   --qh-text-permission-size: 12.48px;
   --qh-text-permission-weight: 400;
+  --qh-text-permission-line-height: 1.45;
   --qh-text-media-title-size: 16px;
   --qh-text-media-title-weight: 700;
   --qh-text-media-artist-size: 16px;
@@ -94,6 +96,7 @@
   --qh-text-dialog-title-weight: 700;
   --qh-text-dialog-body-size: 14.4px;
   --qh-text-dialog-body-weight: 400;
+  --qh-text-dialog-body-line-height: 1.5;
   --qh-text-hint-size: 12.8px;
   --qh-text-hint-weight: 600;
   --qh-letter-spacing-caps: 0.5px;
