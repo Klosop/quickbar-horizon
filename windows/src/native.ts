@@ -24,6 +24,7 @@ import type {
   SystemSnapshot,
   WifiNetwork,
 } from './types'
+import { DEMO, demoCommand, demoLoadSettings, demoSaveSettings, demoSubscribe, demoSubscribeController, demoSubscribeOpen } from './demo'
 
 export type WindowsSettingsPage =
   | 'wifi'
@@ -37,22 +38,26 @@ const isTauri = () => '__TAURI_INTERNALS__' in window
 
 async function command<T>(name: string, args?: Record<string, unknown>): Promise<T> {
   if (!isTauri()) {
+    if (DEMO) return demoCommand<T>(name, args)
     throw new Error('Native command unavailable in browser preview')
   }
   return invoke<T>(name, args)
 }
 
 export async function getSystemSnapshot(): Promise<SystemSnapshot> {
-  return isTauri() ? command<SystemSnapshot>('get_system_snapshot') : previewSnapshot()
+  return isTauri() || DEMO ? command<SystemSnapshot>('get_system_snapshot') : previewSnapshot()
 }
 
 export async function loadSettings(): Promise<OverlaySettings> {
-  return isTauri() ? command<OverlaySettings>('load_settings') : previewSettings()
+  if (isTauri()) return command<OverlaySettings>('load_settings')
+  return DEMO ? demoLoadSettings(previewSettings()) : previewSettings()
 }
 
 export async function saveSettings(settings: OverlaySettings): Promise<void> {
   if (isTauri()) {
     await command<void>('save_settings', { settings })
+  } else if (DEMO) {
+    demoSaveSettings(settings)
   }
 }
 
@@ -81,7 +86,7 @@ export const setPowerMode = (source: Exclude<PowerSource, 'unknown'>, mode: Powe
   command<void>('set_power_mode', { source, mode })
 
 export const getWifiNetworks = (scan = false) =>
-  isTauri() ? command<WifiNetwork[]>('get_wifi_networks', { scan }) : Promise.resolve(previewWifiNetworks())
+  isTauri() || DEMO ? command<WifiNetwork[]>('get_wifi_networks', { scan }) : Promise.resolve(previewWifiNetworks())
 
 export const connectWifi = (profileName: string) =>
   command<void>('connect_wifi', { profileName })
@@ -90,10 +95,10 @@ export const disconnectWifi = () =>
   command<void>('disconnect_wifi')
 
 export const getBluetoothDevices = () =>
-  isTauri() ? command<BluetoothDeviceInfo[]>('get_bluetooth_devices') : Promise.resolve(previewBluetoothDevices())
+  isTauri() || DEMO ? command<BluetoothDeviceInfo[]>('get_bluetooth_devices') : Promise.resolve(previewBluetoothDevices())
 
 export const getNotifications = (requestAccess = false) =>
-  isTauri()
+  isTauri() || DEMO
     ? command<NotificationFeed>('get_notifications', { requestAccess })
     : Promise.resolve(previewNotifications())
 
@@ -120,7 +125,7 @@ export const seekMedia = (positionSeconds: number) =>
 
 /** Artwork data URL for MediaState.artworkKey, or null once the track changed. */
 export const getMediaArtwork = (key: string) =>
-  isTauri() ? command<string | null>('get_media_artwork', { key }) : Promise.resolve(previewArtwork(key))
+  isTauri() || DEMO ? command<string | null>('get_media_artwork', { key }) : Promise.resolve(previewArtwork(key))
 
 export const openWindowsSettings = (page: WindowsSettingsPage) =>
   command<void>('open_windows_settings', { page })
@@ -141,6 +146,7 @@ export async function subscribeSystemState(
   callback: (snapshot: SystemSnapshot) => void,
 ): Promise<UnlistenFn> {
   if (!isTauri()) {
+    if (DEMO) return demoSubscribe(callback)
     return () => undefined
   }
   return listen<SystemSnapshot>('system-state', (event) => callback(event.payload))
@@ -150,6 +156,7 @@ export async function subscribeController(
   callback: (action: ControllerAction) => void,
 ): Promise<UnlistenFn> {
   if (!isTauri()) {
+    if (DEMO) return demoSubscribeController(callback)
     return () => undefined
   }
   return listen<ControllerAction>('controller-action', (event) => callback(event.payload))
@@ -164,6 +171,7 @@ export async function subscribeCloseRequest(callback: () => void): Promise<Unlis
 
 export async function subscribeOpenRequest(callback: () => void): Promise<UnlistenFn> {
   if (!isTauri()) {
+    if (DEMO) return demoSubscribeOpen(callback)
     return () => undefined
   }
   return listen('request-overlay-open', callback)

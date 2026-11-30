@@ -12,7 +12,8 @@
     "tauri": "tauri",
     "check:generated": "node ../tools/generate.mjs --check",
     "capture": "node scripts/capture.mjs",
-    "capture:compare": "node scripts/capture.mjs --compare"
+    "capture:compare": "node scripts/capture.mjs --compare",
+    "build:demo": "tsc --noEmit && vite build --mode demo"
   },
   "dependencies": {
     "@tauri-apps/api": "2.11.1",
